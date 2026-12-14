@@ -313,6 +313,7 @@ def metadata():
 def get_players(
     search: Optional[str] = None,
     league: Optional[str] = None,
+    league_exact: Optional[str] = None,
     club: Optional[str] = None,
     position: Optional[str] = None,
     nationality: Optional[str] = None,
@@ -325,7 +326,10 @@ def get_players(
     if search:
         term = search.casefold()
         players = [p for p in players if term in str(p.get("name", "")).casefold()]
-    if league:
+    if league_exact:
+        term = league_exact.strip().casefold()
+        players = [p for p in players if str(p.get("league", "")).strip().casefold() == term]
+    elif league:
         term = league.casefold()
         players = [p for p in players if term in str(p.get("league", "")).casefold()]
     if club:
