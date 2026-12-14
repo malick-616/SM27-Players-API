@@ -34,7 +34,7 @@ uvicorn main:app --reload
 - `GET /api/competitions` national and continental competition catalogue
 - `GET /api/countries` countries, league divisions and domestic cups
 - `GET /api/continental-competitions` continental competition groups
-- `GET /api/coverage` player entries, clubs listed by the source, clubs with/without a squad, and club-squad coverage where the source provides the club-season register. League statuses distinguish `available`, `clubs_listed_only` and `not_confirmed`; missing catalogue mappings can be matched from the source country code and division level when unambiguous.
+- `GET /api/coverage` player entries, clubs listed by the source, clubs with/without a squad, and club-squad coverage where the source provides the club-season register. League statuses distinguish `available`, `clubs_listed_only` and `not_confirmed`. Automatic country/tier matching requires at least five source club-season records and rejects generic labels such as "other divisions", to avoid assigning a catch-all competition to one specific division. The response also exposes a `clubs_without_squad` array with the source metadata for each club-season lacking a supplied squad.
 
 ## Notes
 
