@@ -189,6 +189,8 @@ def main():
                 "NULL::VARCHAR AS club",
                 "NULL::VARCHAR AS club_logo",
                 "NULL::VARCHAR AS league",
+                "NULL::VARCHAR AS country_code",
+                "NULL::INTEGER AS competition_level",
             ]
             if "club" in files:
                 p = sql_path(files["club"])
@@ -199,6 +201,8 @@ def main():
                 p = sql_path(files["competition"])
                 club_joins.append(f"LEFT JOIN read_parquet({p}) cp ON cp.code = cs.competition")
                 club_select[9] = "coalesce(nullif(cp.name_fr, ''), nullif(cp.name_en, ''), cs.competition) AS league"
+                club_select[10] = "cp.country_code AS country_code"
+                club_select[11] = "try_cast(cp.level AS INTEGER) AS competition_level"
             club_query = f"""
             SELECT {", ".join(club_select)}
             FROM read_parquet({club_season_sql}) cs
