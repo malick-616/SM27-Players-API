@@ -49,19 +49,19 @@ def safe_extract_selected(archive: Path, work: Path):
             available = ", ".join(manifest.get("seasons", {}).keys())
             raise RuntimeError(f"Saison {SEASON} absente. Saisons disponibles : {available}")
 
-        selected = [season_info["files"]["squad"]["path"]]
+        selected = {"squad": season_info["files"]["squad"]["path"]}
         tables = manifest.get("tables", {})
         for table in ("club", "competition", "player_rating", "player_value"):
             if table in tables:
-                selected.append(tables[table]["path"])
+                selected[table] = tables[table]["path"]
 
         extracted = {}
         members = tar.getmembers()
-        for relative in selected:
+        for table_name, relative in selected.items():
             wanted = PurePosixPath(relative)
             member = next((m for m in members if PurePosixPath(m.name) == wanted or PurePosixPath(m.name).as_posix().endswith("/" + wanted.as_posix())), None)
             if member is None or not member.isfile():
-                if relative == season_info["files"]["squad"]["path"]:
+                if table_name == "squad":
                     raise RuntimeError(f"Fichier d'effectifs absent : {relative}")
                 print(f"Table optionnelle absente : {relative}")
                 continue
@@ -72,7 +72,7 @@ def safe_extract_selected(archive: Path, work: Path):
             source = tar.extractfile(member)
             with target.open("wb") as destination:
                 shutil.copyfileobj(source, destination)
-            extracted[relative] = target
+            extracted[table_name] = target
 
     return extracted, season_info
 
@@ -88,7 +88,7 @@ def main():
         archive = get_release_asset(work)
         files, season_info = safe_extract_selected(archive, work)
 
-        squad_path = files[season_info["files"]["squad"]["path"]]
+        squad_path = files["squad"]
         con = duckdb.connect(database=":memory:")
         squad_sql = sql_path(squad_path)
 
