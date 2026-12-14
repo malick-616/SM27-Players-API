@@ -81,10 +81,11 @@ const FORMS={"4-4-2":[4,4,2],"4-3-3":[4,3,3],"4-2-3-1":[4,5,1],"3-5-2":[3,5,2],"
 const roles=f=>["GB",...Array(FORMS[f][0]).fill("DEF"),...Array(FORMS[f][1]).fill("MIL"),...Array(FORMS[f][2]).fill("ATT")];
 const FL=["🇫🇷","🇪🇸","🇧🇷","🇩🇪","🇮🇹","🇵🇹","🇳🇱","🇸🇳","🇦🇷","🇭🇷"];
 const SK=["Passes","Tir","Dribble","Vitesse","Endurance","Force","Vision","Sang-froid","Leadership"],DT={m:50,t:50,pr:50,w:50,ps:50},PC={GB:"#ffab00",DEF:"#3d8bff",MIL:"#17b897",ATT:"#c455ff"},PS={GB:"G",DEF:"DC",MIL:"MC",ATT:"BUC"};
+const FC27_CSV_URL="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv";
 const TM_PROFILE_URL="https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv";
 const TM_VALUES_URL="https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_latest_market_value/player_latest_market_value.csv";
 const SM27_API="https://sm27-players-api-t8e7.onrender.com";
-let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmValues=new Map(),tmReady=false,tmState="Connexion à l’API SM27…",tmValueState="Valeurs estimatives de l’API",tmUsed=new Set();
+let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmValues=new Map(),fc27ByNameClub=new Map(),fc27ByName=new Map(),fc27Count=0,tmReady=false,tmState="Connexion à l’API SM27…",tmValueState="Chargement des notes FC 27…",tmUsed=new Set();
 // Initialisation de l'application : indispensable avant le premier render().
 let G=null, M=null;
 const me=()=>G.clubs[G.me];
@@ -126,14 +127,14 @@ function clubMark(c,size=34){
   return '<img class="club-logo" src="'+logo+'" alt="Logo '+(c.n||"club")+'" width="'+size+'" height="'+size+'" loading="lazy" onerror="this.onerror=null;this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'">'+fallback;
 }
 function bdg(c){return `<span class="bd-wrap">${clubMark(c,38)}</span>`}
-function makeTmPlayer(row){const sourceId=String(field(row,"player_id","player_qid","id")),age=ageOf(field(row,"age","Date of birth","date_of_birth","birthdate")),value=valueFor(row),ovr=estimateRating(value||.12),pot=potentialRating(ovr,age),name=field(row,"player_name","name","Full name","common_name")||"Joueur sans nom",p={id:G.uid++,sourceId,n:name.replace(/\s*\(\d+\)\s*$/,""),pos:tmPosition(row),age,ovr,pot,fit:100,mor:70,inj:0,g:0,fl:field(row,"nationality_flag","nat_flag")||"",ct:2+R(3),tl:0,d:0,ex:0,sk:SK.map((_,i)=>C(ovr+(R(17)-8)+(i===0?2:0),30,95)),tmBaseVal:value||.12,tmBaseOvr:ovr,tmBaseAge:age,tmClub:rowClub(row),tmCountry:rowCountry(row),tmEstimated:true};setV(p);return p}
+function makeTmPlayer(row){const sourceId=String(field(row,"player_id","player_qid","id")),age=ageOf(field(row,"age","Date of birth","date_of_birth","birthdate")),value=valueFor(row),fc=findFC27Player(row),fcOvr=fcStat(fc,"overall_rating"),ovr=fcOvr||estimateRating(value||.12),pot=potentialRating(ovr,age),name=field(row,"player_name","name","Full name","common_name")||"Joueur sans nom",posCode=String(field(fc,"position")||positionCodeFromText(field(row,"position"))||({GB:"GK",DEF:"CB",MIL:"CM",ATT:"ST"}[tmPosition(row)])),p={id:G.uid++,sourceId,n:name.replace(/\s*\(\d+\)\s*$/,""),pos:fcGroup(posCode)||tmPosition(row),posCode,altPositions:String(field(fc,"alternate_positions")||""),age,ovr,pot,fit:100,mor:70,inj:0,g:0,fl:field(row,"nationality_flag","nat_flag")||"",ct:2+R(3),tl:0,d:0,ex:0,sk:fc?[fcStat(fc,"passing","attacking_short_passing")||ovr,fcStat(fc,"shooting","attacking_finishing")||ovr,fcStat(fc,"dribbling","skill_dribbling")||ovr,fcStat(fc,"pace","movement_sprint_speed")||ovr,fcStat(fc,"power_stamina")||ovr,fcStat(fc,"physicality","power_strength")||ovr,fcStat(fc,"mentality_vision")||ovr,fcStat(fc,"mentality_composure")||ovr,fcStat(fc,"movement_reactions")||ovr]:SK.map((_,i)=>C(ovr+(R(17)-8)+(i===0?2:0),30,95)),tmBaseVal:value||.12,tmBaseOvr:ovr,tmBaseAge:age,tmClub:rowClub(row),tmCountry:rowCountry(row),tmEstimated:!fc,fc27:!!fc,fc27Id:fc?field(fc,"player_id"):""};setV(p);return p}
 function availableRows(){const active=new Set();if(G)G.clubs.forEach(c=>c.pl.forEach(p=>{if(p.sourceId)active.add(String(p.sourceId))}));return tmPlayers.filter(r=>!active.has(String(field(r,"player_id","id")))&&!tmUsed.has(String(field(r,"player_id","id"))))}
 function chooseRows(pos,count,club,country,base,preferYoung=false){let all=(tmByPos[pos]||tmPlayers).filter(r=>!tmUsed.has(String(field(r,"player_id","id")))&&ageOf(field(r,"age","Date of birth","date_of_birth","birthdate"))<39&&rowClub(r).toLowerCase()!=="retired");const exact=all.filter(r=>clubMatch(rowClub(r),club)),national=all.filter(r=>rowCountry(r).toLowerCase().includes(String(country||"").toLowerCase()));let pool=exact.length>=count?exact:national.length>=count?national:all;pool=pool.slice().sort((a,b)=>{const ra=estimateRating(valueFor(a)||.12),rb=estimateRating(valueFor(b)||.12);const aa=ageOf(field(a,"age","Date of birth","date_of_birth","birthdate")),ab=ageOf(field(b,"age","Date of birth","date_of_birth","birthdate"));return (Math.abs(ra-base)+(preferYoung?aa*.35:0))-(Math.abs(rb-base)+(preferYoung?ab*.35:0))});const top=pool.slice(0,Math.max(count*5,count));for(let i=top.length-1;i>0;i--){const j=R(i+1);[top[i],top[j]]=[top[j],top[i]]}return top.slice(0,count)}
 function fallbackSquadPlayer(pos,club,base){
   const first=["Alex","Lucas","Noah","Adam","Hugo","Ethan","Enzo","Ilyes","Gabriel","Léo","Mathis","Sami","Nathan","Yanis","Amine","Theo"];
   const last=["Martin","Bernard","Petit","Robert","Richard","Durand","Moreau","Simon","Laurent","Michel","Garcia","David","Roux","Fournier","Girard","Andre"];
-  const age=18+R(15),ovr=C(base-8+R(13),48,86),pot=potentialRating(ovr,age);
-  const p={id:G.uid++,n:P(first)+" "+P(last),pos,age,ovr,pot,fit:100,mor:70,inj:0,g:0,fl:P(FL),ct:2+R(3),tl:0,d:0,ex:0,sk:SK.map((_,i)=>C(ovr+(R(17)-8)+(i===0?2:0),30,95)),tmClub:club,tmCountry:"",tmEstimated:false};
+  const age=18+R(15),ovr=C(base-8+R(13),48,86),pot=potentialRating(ovr,age),posCode=({GB:"GK",DEF:"CB",MIL:"CM",ATT:"ST"}[pos]||"CM");
+  const p={id:G.uid++,n:P(first)+" "+P(last),pos,posCode,altPositions:"",age,ovr,pot,fit:100,mor:70,inj:0,g:0,fl:P(FL),ct:2+R(3),tl:0,d:0,ex:0,sk:SK.map((_,i)=>C(ovr+(R(17)-8)+(i===0?2:0),30,95)),tmClub:club,tmCountry:"",tmEstimated:true,fc27:false};
   setV(p);return p;
 }
 function realSquad(base,club,country){
@@ -165,9 +166,17 @@ async function fetchDataset(urls,label){
 }
 async function apiJSON(path){const response=await fetch(SM27_API+path,{cache:"no-store",mode:"cors"});if(!response.ok)throw Error("API HTTP "+response.status);return response.json()}
 function normLeagueName(s){return normKey(s).replace(/laliga/g,"liga").replace(/premierleague/g,"premierleague")}
+async function loadFC27Ratings(){
+  const csv=await fetchDataset([FC27_CSV_URL],"Base FC 27");
+  const rows=csvRows(csv).filter(x=>normKey(field(x,"gender"))==="mensfootball"&&field(x,"player_id")&&field(x,"overall_rating"));
+  fc27ByNameClub=new Map();fc27ByName=new Map();fc27Count=rows.length;
+  for(const x of rows){const name=field(x,"common_name")||[field(x,"first_name"),field(x,"last_name")].filter(Boolean).join(" "),key=normKey(name),clubKey=key+"|"+canonicalClubName(field(x,"club"));if(!key)continue;if(!fc27ByName.has(key))fc27ByName.set(key,[]);fc27ByName.get(key).push(x);if(!fc27ByNameClub.has(clubKey))fc27ByNameClub.set(clubKey,x)}
+  return rows.length;
+}
 async function loadTransfermarkt(){
   try{
-    tmState="Connexion à l’API des joueurs…";tmValueState="Lecture des valeurs estimatives…";render();
+    tmState="Connexion à l’API des joueurs…";tmValueState="Chargement des notes FC 27 et des effectifs…";render();
+    const fcTask=loadFC27Ratings().catch(err=>{console.warn("Base FC 27 indisponible",err);fc27Count=0;fc27ByNameClub=new Map();fc27ByName=new Map();return 0});
     const coverage=await apiJSON("/api/coverage");
     const countryRows=coverage.countries||[];
     const countryAliases={france:["france"],angleterre:["angleterre","england","unitedkingdom"],espagne:["espagne","spain"],italie:["italie","italy"],allemagne:["allemagne","germany"]};
@@ -189,6 +198,7 @@ async function loadTransfermarkt(){
       return all;
     });
     const groups=await Promise.all(tasks);
+    await fcTask;
     const raw=groups.flat();
     tmPlayers=[];tmByPos={GB:[],DEF:[],MIL:[],ATT:[]};tmClubLogos=new Map();tmValues=new Map();
     const seen=new Set();
@@ -203,7 +213,8 @@ async function loadTransfermarkt(){
     }
     if(!tmPlayers.length)throw Error("Aucun joueur trouvé pour les 10 championnats configurés dans SM27. Vérifie les correspondances des ligues dans l’API.");
     tmState=tmPlayers.length.toLocaleString("fr-FR")+" joueurs chargés depuis l’API SM27";
-    tmValueState="Valeurs estimatives disponibles pour "+tmValues.size.toLocaleString("fr-FR")+" joueurs";
+    const exactCount=tmPlayers.reduce((n,p)=>n+(findFC27Player(p)?1:0),0);
+    tmValueState=exactCount.toLocaleString("fr-FR")+" notes FC 27 exactes · "+(tmPlayers.length-exactCount).toLocaleString("fr-FR")+" notes estimées · "+tmValues.size.toLocaleString("fr-FR")+" valeurs marché";
     if(G&&G.clubs)G.clubs.forEach(k=>k.logo=logoForClub(k.n));
     tmReady=true;render();
   }catch(e){
@@ -270,7 +281,7 @@ function ringPair(l,a,b){return `<div>${l}<div class="pst" style="justify-conten
 function pn(){
   const rl=roles(G.form),c=me(),o=G.clubs[M.opp],pc=Math.round(M.poss*100);
   if(M.tab==="tac"&&G.pres)return `<div class="pn"><h3>Tactique</h3><div class="mu">En mode Président, ${G.mgr.n} décide de la tactique et des remplacements.</div></div>`;
-  if(M.tab==="tac"){const bn=c.pl.filter(p=>!G.lineup.includes(p.id)&&!p.inj);return `<div class="pn"><h3>Tactique rapide</h3>${slid("m","Mentalité",M.tc.m,1)}${slid("t","Tempo",M.tc.t,1)}${slid("pr","Pressing",M.tc.pr,1)}<h3>Remplacements (${M.subs}/3)</h3><div class="row"><select id="so">${G.lineup.map((id,i)=>{const p=pl(id);return `<option value="${id}">${rl[i]} ${p.n} (${Math.round(p.fit)}%${p.inj?" 🚑":""})</option>`}).join("")}</select>➜<select id="si">${bn.map(p=>`<option value="${p.id}">${p.pos} ${p.n} ${p.ovr}</option>`).join("")}</select><button data-a="sub" ${M.subs>=3?"disabled":""}>Remplacer</button></div></div>`}
+  if(M.tab==="tac"){const firstOut=G.lineup[0],bn=subOptions(firstOut);return `<div class="pn"><h3>Tactique rapide</h3>${slid("m","Mentalité",M.tc.m,1)}${slid("t","Tempo",M.tc.t,1)}${slid("pr","Pressing",M.tc.pr,1)}<h3>Remplacements (${M.subs}/3)</h3><div class="row"><select id="so" data-s="subout">${G.lineup.map((id,i)=>{const p=pl(id);return `<option value="${id}">${rl[i]} ${p.n} (${Math.round(p.fit)}%${p.inj?" 🚑":""})</option>`}).join("")}</select>➜<select id="si">${bn.length?bn.map(p=>`<option value="${p.id}">${p.posCode||p.pos} ${p.n} ${p.ovr}</option>`).join(""):'<option value="">Aucun remplaçant du même poste</option>'}</select><button data-a="sub" ${M.subs>=3||!bn.length?"disabled":""}>Remplacer</button></div></div>`}
   if(M.tab==="nt")return `<div class="pn"><h3>Notes des joueurs</h3>${G.lineup.map(id=>({n:pl(id).n,r:M.rt[id]||6})).sort((a,b)=>b.r-a.r).map(x=>`<div class="row"><b>${x.n}</b><span style="color:${x.r>=7?"var(--gr)":x.r<5.5?"var(--rd)":"var(--fg)"}">${x.r.toFixed(1)}</span></div>`).join("")}</div>`;
   if(M.tab==="st")return `<div class="pn"><h3>Stats</h3><table>${[["Possession",pc+"%",100-pc+"%"],["Tirs",M.sh[0],M.sh[1]],["Cadrés",M.ot[0],M.ot[1]],["xG",M1(M.xg[0]),M1(M.xg[1])],["Corners",M.cn[0],M.cn[1]],["Cartons jaunes",M.yc[0],M.yc[1]],["Cartons rouges",M.rc[0],M.rc[1]]].map(r=>`<tr><td>${r[1]}</td><td class="mu c">${r[0]}</td><td style="text-align:right">${r[2]}</td></tr>`).join("")}</table></div>`;
   if(M.tab==="sc")return `<div class="pn"><h3>Derniers événements</h3>${M.ev.slice(0,30).map(e=>`<div class="row dot">${e}</div>`).join("")||"<span class='mu'>Rien à signaler.</span>"}</div>`;
@@ -284,6 +295,9 @@ function upd(){
   $("#tkr").textContent=M.tk;$("#go").textContent=M.st==="playing"?"⏸ Pause":M.st==="end"?"Continuer":M.st==="half"?"▶ 2e mi-temps":"▶ Reprendre";
   if(!document.activeElement||document.activeElement.tagName!=="INPUT")$("#pn").innerHTML=pn()
 }
+function playerPositionSet(p){return new Set([p&&p.posCode,...String(p&&p.altPositions||"").toUpperCase().split(/[\s,;/]+/)].filter(Boolean))}
+function samePlayingPosition(a,b){if(!a||!b)return false;const A=playerPositionSet(a),B=playerPositionSet(b);for(const code of A)if(B.has(code))return true;return !A.size&&!B.size&&a.pos===b.pos}
+function subOptions(outId){const out=pl(+outId);if(!out)return[];return me().pl.filter(p=>!G.lineup.includes(p.id)&&!p.inj&&samePlayingPosition(out,p)).sort((a,b)=>b.ovr-a.ovr)}
 function matchPage(){
   const c=me(),o=G.clubs[M.opp],rl=roles(G.form);
   if(M.st==="pre"){const mi=strOf(G.lineup,c,G.form,M.tc),op=strOf(M.ox,o,"4-4-2",DT),A=Math.round((mi.a+mi.d)/2),B=Math.round((op.a+op.d)/2);
@@ -444,7 +458,7 @@ function presPage(){const m=G.mgr;
 function signP(p,o){const c=me(),cl=p.club;G.mkt=G.mkt.filter(x=>x!==p);delete p.ask;delete p.club;c.pl.push(p);G.bud-=o;G.mine.i.push({n:p.n,ovr:p.ovr,amt:o});G.tx.unshift({n:p.n,pos:p.pos,ovr:p.ovr,fl:p.fl,f:cl,t:c.n,amt:o,d:dt(G.round)});msg("✍ Transfert",`${p.n} (${p.ovr}/99) signe pour ${fmt(o)}.`)}
 const PAGES={ap:ap_,in:in_,pr:presPage,tac:()=>G.pres?pnote():tac(),eq,cal,tr,mg,ch,cn:ncup,cc:ccup,ci:()=>cup("Coupes internationales"),st:()=>inf("st"),zc:()=>inf("zc"),en:()=>inf("en"),su:()=>inf("su"),cf:()=>inf("cf")};
 function intro(){const ic=ui.ic||0,L=LGS[ic],t=L[2];
-  return `<div class="intro">${G?`<div class="pn row" style="justify-content:space-between"><span>Une sauvegarde existe (${me().n}).</span><button class="cta" data-a="resume">REPRENDRE LA PARTIE</button></div>`:""}<h1 class="hd" style="font-size:42px;margin:0">⚽ SM27 <span style="color:var(--tl)">Soccer Manager</span></h1><div class="row"><b>Mode de jeu :</b><button class="${ui.mode==="pres"?"":"cta"}" style="${ui.mode==="pres"?"":"font-size:14px;padding:6px 14px"}" data-a="imd" data-i="coach">🧑‍🏫 Entraîneur</button><button class="${ui.mode==="pres"?"cta":""}" style="${ui.mode==="pres"?"font-size:14px;padding:6px 14px":""}" data-a="imd" data-i="pres">👔 Président</button></div><div class="mu">${ui.mode==="pres"?"Tu diriges le club : un manager gère l’équipe et tu ne vois que les résultats, sauf si tu choisis d’assister au match.":"Tu choisis toi-même la composition, la tactique et les remplacements."}</div><div class="pn"><b>Base Transfermarkt</b><div class="mu">${tmState}<br>${tmValueState}</div><small class="mu">Les notes et potentiels sont des estimations de jeu ; les valeurs de marché proviennent de l’historique Transfermarkt lorsqu’il est disponible.</small></div><p class="mu">Choisis un championnat, puis ton club.</p><div class="row" style="flex-wrap:wrap">${LGS.map((l,i)=>`<button class="${i===ic?"cta":""}" style="${i===ic?"font-size:14px;padding:6px 14px":""}" data-a="ilg" data-i="${i}">${l[0]}</button>`).join("")}</div><div class="grid" style="margin-top:10px">${L[3].split("|").map((n,i)=>{const pr=t===1?(i<2?5:i<6?4:i<12?3:2):(i<4?3:i<10?2:1);return `<div class="cc" data-a="pick" data-i="${ic*16+i}" style="border-top:4px solid ${hc(n)}"><b class="hd" style="font-size:19px">${n}</b><div style="color:var(--or)">${"★".repeat(pr)}</div><small class="mu">Budget ${t===1?20+pr*20:5+pr*5} M€<br>Objectif : ${OBJ[t===1?pr:pr+10]}</small></div>`}).join("")}</div><div class="pn"><h3>Créer mon club (dans ${L[0]})</h3><div class="row"><input id="cn" placeholder="Nom du club" maxlength="22"> Couleur <input id="cc" type="color" value="#17b897" style="padding:0;width:44px"><button class="cta" style="font-size:15px" data-a="cust">CRÉER ET COMMENCER</button></div></div><button data-a="exp">Importer une sauvegarde</button></div>`}
+  return `<div class="intro">${G?`<div class="pn row" style="justify-content:space-between;flex-wrap:wrap"><span>Une sauvegarde existe (${me().n}).</span><div class="row"><button class="cta" data-a="resume">REPRENDRE</button><button data-a="newcareer">NOUVELLE CARRIÈRE</button></div></div>`:""}<h1 class="hd" style="font-size:42px;margin:0">⚽ SM27 <span style="color:var(--tl)">Soccer Manager</span></h1><div class="row"><b>Mode de jeu :</b><button class="${ui.mode==="pres"?"":"cta"}" style="${ui.mode==="pres"?"":"font-size:14px;padding:6px 14px"}" data-a="imd" data-i="coach">🧑‍🏫 Entraîneur</button><button class="${ui.mode==="pres"?"cta":""}" style="${ui.mode==="pres"?"font-size:14px;padding:6px 14px":""}" data-a="imd" data-i="pres">👔 Président</button></div><div class="mu">${ui.mode==="pres"?"Tu diriges le club : un manager gère l’équipe et tu ne vois que les résultats, sauf si tu choisis d’assister au match.":"Tu choisis toi-même la composition, la tactique et les remplacements."}</div><div class="pn"><b>Base des joueurs : API SM27 + FC 27</b><div class="mu">${tmState}<br>${tmValueState}</div><small class="mu">Les notes générales et attributs sont repris de la base FC 27 quand le joueur est reconnu. Le potentiel reste calculé pour le jeu à partir de l’âge et de la note actuelle.</small></div><p class="mu">Choisis un championnat, puis ton club.</p><div class="row" style="flex-wrap:wrap">${LGS.map((l,i)=>`<button class="${i===ic?"cta":""}" style="${i===ic?"font-size:14px;padding:6px 14px":""}" data-a="ilg" data-i="${i}">${l[0]}</button>`).join("")}</div><div class="grid" style="margin-top:10px">${L[3].split("|").map((n,i)=>{const pr=t===1?(i<2?5:i<6?4:i<12?3:2):(i<4?3:i<10?2:1);return `<div class="cc" data-a="pick" data-i="${ic*16+i}" style="border-top:4px solid ${hc(n)}"><b class="hd" style="font-size:19px">${n}</b><div style="color:var(--or)">${"★".repeat(pr)}</div><small class="mu">Budget ${t===1?20+pr*20:5+pr*5} M€<br>Objectif : ${OBJ[t===1?pr:pr+10]}</small></div>`}).join("")}</div><div class="pn"><h3>Créer mon club (dans ${L[0]})</h3><div class="row"><input id="cn" placeholder="Nom du club" maxlength="22"> Couleur <input id="cc" type="color" value="#17b897" style="padding:0;width:44px"><button class="cta" style="font-size:15px" data-a="cust">CRÉER ET COMMENCER</button></div></div><button data-a="exp">Importer une sauvegarde</button></div>`}
 const ioMod=()=>`<div class="mod"><div class="pn"><h3>Sauvegarde JSON</h3><p class="mu">Copie ce texte pour exporter, ou colle une sauvegarde puis clique sur Importer.</p><textarea id="io">${G?JSON.stringify(G).replace(/&/g,"&amp;").replace(/</g,"&lt;"):""}</textarea><div class="row"><button class="cta" style="font-size:14px;padding:6px 16px" data-a="imp">Importer</button><button data-a="cls">Fermer</button></div></div></div>`;
 function render(){
   const A=$("#app");if(!G||ui.showIntro){A.innerHTML=intro()+(ui.io?ioMod():"");return}
@@ -460,7 +474,7 @@ function render(){
 }
 /* ===== ÉVÉNEMENTS ===== */
 function swap(a,b){const i=G.lineup.indexOf(a),j=G.lineup.indexOf(b);if(i>=0&&j>=0){G.lineup[i]=b;G.lineup[j]=a}else if(i>=0)G.lineup[i]=b;else if(j>=0)G.lineup[j]=a}
-document.addEventListener("click",e=>{const target=e.target;const b=target instanceof Element?target.closest("[data-a]"):null;if(!b)return;const a=b.dataset.a,i=b.dataset.i,c=G&&me();if(ui.set&&a!=="set"&&a!=="new")ui.set=false;if(a==="resume"){ui.showIntro=false;render();return}
+document.addEventListener("click",e=>{const target=e.target;const b=target instanceof Element?target.closest("[data-a]"):null;if(!b)return;const a=b.dataset.a,i=b.dataset.i,c=G&&me();if(ui.set&&a!=="set"&&a!=="new")ui.set=false;if(a==="resume"){ui.showIntro=false;render();return}if(a==="newcareer"){if(!confirm("Créer une nouvelle carrière ? Votre sauvegarde actuelle sera conservée dans une copie locale."))return;const saved=localStorage.getItem("sm27v6");if(saved)localStorage.setItem("sm27v6_backup",saved);G=null;M=null;localStorage.removeItem("sm27v6");ui.showIntro=true;ui.set=false;ui.nb=false;ui.io=false;render();toast("Choisis ton championnat et ton club.");return}
   if(a==="ilg"){ui.ic=+i;render()}
   else if(a==="imd"){ui.mode=i;render()}
   else if(a==="pick"){startG({i:+i})}
@@ -478,7 +492,7 @@ document.addEventListener("click",e=>{const target=e.target;const b=target insta
   else if(a==="mgo"){if(M.st==="end"){procMatch();return}if(M.st==="pre"){M.st="playing";render();run();return}if(M.st==="playing"){M.st="paused";clearInterval(M.t)}else{M.st="playing";run()}upd()}
   else if(a==="msp"){M.sp=+i;if(M.st==="playing")run();upd()}
   else if(a==="mtab"){M.tab=i;render()}
-  else if(a==="sub"){if(M.subs>=3)return;const o=+$("#so").value,n=+$("#si").value;if(!n)return;G.lineup[G.lineup.indexOf(o)]=n;M.pl.add(n);M.rt[n]=6;M.subs++;mlog(`🔁 ${pl(n).n} remplace ${pl(o).n}.`);upd()}
+  else if(a==="sub"){if(M.subs>=3)return;const o=+$("#so").value,n=+$("#si").value,out=pl(o),incoming=pl(n),slot=G.lineup.indexOf(o);if(!n||slot<0||!incoming)return toast("Choisis un remplaçant disponible.");if(!samePlayingPosition(out,incoming))return toast("Le remplaçant doit jouer au même poste.");G.lineup[slot]=n;M.pl.add(n);M.rt[n]=6;M.subs++;S();mlog(`🔁 ${incoming.n} remplace ${out.n}.`);upd()}
   else if(a==="ns"){ui.pd=0;newSeason()}
   else if(a==="pmode"){G.pres=!G.pres;if(G.pres&&!G.mgr)initPres();if(!G.pres&&G.tab==="pr")G.tab="ap";S();render()}
   else if(a==="fire"){if(G.bud<G.mgr.sal)return toast("Budget insuffisant pour l’indemnité");G.bud-=G.mgr.sal;G.mgr={n:"Intérimaire",r:50,sal:.2,fm:"4-4-2",st:"Équilibré"};toast("Manager licencié");S();render()}
@@ -502,7 +516,7 @@ document.addEventListener("click",e=>{const target=e.target;const b=target insta
     if(o>=p.ask){G.mkt=G.mkt.filter(x=>x!==p);const cl=p.club;delete p.ask;delete p.club;c.pl.push(p);G.bud-=o;G.mine.i.push({n:p.n,ovr:p.ovr,amt:o});G.tx.unshift({n:p.n,pos:p.pos,ovr:p.ovr,fl:p.fl,f:cl,t:c.n,amt:o,d:dt(G.round)});msg("✍ Transfert",`${p.n} (${p.ovr}/99) signe pour ${fmt(o)} (${p.ct} ans, ${fmt(p.wage)}/an).`);toast(p.n+" recruté !")}
     else if(o>=p.ask*.88){p.ask=+((o+p.ask)/2).toFixed(1);toast("Contre-offre : "+fmt(p.ask))}else toast("Offre rejetée, trop basse");S();render()}
 });
-document.addEventListener("change",e=>{const k=e.target.dataset.s;if(!k||k==="tc"||k==="mtc"||k==="pk")return;const v=e.target.value;if(k==="cl")ui.cl=+v;else if(k==="pf")ui.pf=v;else if(k==="mo")ui.mo=+v||0;else if(k==="ma")ui.ma=+v||40;render()});
+document.addEventListener("change",e=>{const k=e.target.dataset.s;if(k==="subout"){const out=pl(+e.target.value),select=$("#si"),options=out?subOptions(out.id):[];if(select)select.innerHTML=options.length?options.map(p=>`<option value="${p.id}">${p.posCode||p.pos} ${p.n} ${p.ovr}</option>`).join(""):'<option value="">Aucun remplaçant du même poste</option>';const btn=document.querySelector('[data-a="sub"]');if(btn)btn.disabled=!options.length||M.subs>=3;return}if(!k||k==="tc"||k==="mtc"||k==="pk")return;const v=e.target.value;if(k==="cl")ui.cl=+v;else if(k==="pf")ui.pf=v;else if(k==="mo")ui.mo=+v||0;else if(k==="ma")ui.ma=+v||40;render()});
 document.addEventListener("input",e=>{const k=e.target.dataset.s;if(k==="pk"){G[e.target.dataset.k]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;S();return}if(k!=="tc"&&k!=="mtc")return;const v=+e.target.value,f=e.target.dataset.k;e.target.nextElementSibling.textContent=v;if(k==="mtc"){M.tc[f]=v;G.tc[f]=v}else G.tc[f]=v;S()});
 try{G=JSON.parse(localStorage.getItem("sm27v6"))}catch(e){G=null}
 ui.showIntro=true;
