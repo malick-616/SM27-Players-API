@@ -2,36 +2,39 @@
 
 API backend for the SM27 football manager game.
 
+## Data import
+
+At each Render build, `import_players.py` downloads the latest OpenFootballBase public data release and imports the selected season (default: `2026/27`) into `data/players.json`.
+
+The import includes player names, club, competition, position, nationality, shirt number and, when present in the source release, the source's player-card rating and estimated market value. The source does not provide an EA Sports rating or a potential field. Missing values remain null; they are not invented.
+
+Source: [OpenFootballBase-Data](https://github.com/florentfougeres/OpenFootballBase-Data).
+Squad data is derived from Wikipedia (CC BY-SA 4.0); identity and birth data from Wikidata (CC0). See the source project's data dictionary and licence notes. Club logos are only exposed when a Commons/free-logo URL is supplied.
+
 ## Run locally
 
 ```bash
 python -m pip install -r requirements.txt
+python import_players.py
 uvicorn main:app --reload
 ```
-
-Open `/docs` for interactive API documentation.
 
 ## Endpoints
 
 - `GET /` API status
-- `GET /api/health` health and loaded-player count
-- `GET /api/players?offset=0&limit=50` paginated player list
+- `GET /api/health` status, player count and season
+- `GET /api/meta` source and data caveats
+- `GET /api/players?offset=0&limit=50` paginated player list (maximum 200)
 - `GET /api/players?search=Mbappe` search by player name
-- `GET /api/players?league=Premier League` filter by league
+- `GET /api/players?league=Ligue 1` filter by competition
 - `GET /api/players?club=Arsenal` filter by club
-- `GET /api/leagues` leagues present in the player dataset
-- `GET /api/clubs?league=Premier League` clubs present in a league
-- `GET /api/competitions` full national and continental competition catalogue
-- `GET /api/countries` countries and their league divisions and domestic cups
+- `GET /api/players?position=FW` filter by position (GK, DF, MF, FW)
+- `GET /api/leagues` leagues represented in imported squads
+- `GET /api/clubs` clubs represented in imported squads
+- `GET /api/competitions` national and continental competition catalogue
+- `GET /api/countries` countries, league divisions and domestic cups
 - `GET /api/continental-competitions` continental competition groups
 
-## Data files
+## Notes
 
-- `data/players.json`: player records. It currently starts empty; a competition catalogue does not imply player records are already available.
-- `data/competitions.json`: national league divisions, domestic cups and continental competitions for the countries included in the catalogue.
-
-Player records can include fields such as `name`, `league`, `club`, `position`, `age`, `nationality`, `overall`, `potential` and `market_value`. Ratings and potential must be identified as estimates unless taken from a licensed, explicitly sourced dataset.
-
-## Deployment
-
-The repository includes a Render configuration in `render.yaml`. When automatic deploys are enabled, new commits to `main` trigger a deployment.
+The imported list is a season snapshot, not a live transfer feed. A player may appear for more than one club if the source records a mid-season move. Estimated market value is not a transfer fee. The rating is the source's calculated player card, not an official EA Sports rating. Potential is not supplied by this source.
