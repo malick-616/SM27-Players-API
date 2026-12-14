@@ -97,6 +97,19 @@ def build_coverage():
         league_results = []
         for league in country.get("leagues", []):
             source_name = league.get("player_data_name")
+            mapping_method = "catalogue_exact" if source_name else None
+            if not source_name and club_coverage_available:
+                candidates = {
+                    str(club.get("league"))
+                    for club in club_seasons
+                    if club.get("country_code") == country.get("code")
+                    and club.get("competition_level") == league.get("tier")
+                    and club.get("league")
+                }
+                if len(candidates) == 1:
+                    source_name = next(iter(candidates))
+                    mapping_method = "source_country_and_tier"
+
             if source_name:
                 mapped_names.add(source_name)
 
@@ -116,13 +129,19 @@ def build_coverage():
                 if expected_clubs else None
             )
             club_names = {p.get("club") for p in rows if p.get("club")}
-            is_available = bool(rows) or bool(club_rows)
+            is_available = bool(rows) or clubs_with_squad > 0
+            clubs_listed_only = bool(club_rows) and clubs_with_squad == 0 and not rows
 
             league_results.append({
                 "name": league.get("name"),
                 "tier": league.get("tier"),
                 "player_data_name": source_name,
-                "status": "available" if is_available else "not_confirmed",
+                "mapping_method": mapping_method,
+                "status": (
+                    "available" if is_available else
+                    "clubs_listed_only" if clubs_listed_only else
+                    "not_confirmed"
+                ),
                 "player_entries": len(rows),
                 "clubs_count": len(club_names) if rows else expected_clubs,
                 "clubs_listed_in_source": expected_clubs if club_coverage_available else None,
@@ -136,6 +155,8 @@ def build_coverage():
                     if club_coverage_available and expected_clubs else
                     "Des entrées joueur/club sont présentes, mais le nombre total de clubs attendus n'est pas disponible."
                     if is_available else
+                    "La source recense les clubs de cette division, mais ne fournit pas leurs effectifs."
+                    if clubs_listed_only else
                     "Aucune entrée correspondant à cette ligue n'a été trouvée dans les fichiers importés."
                 ),
             })
@@ -192,6 +213,9 @@ def build_coverage():
             "catalogued_leagues": sum(len(c.get("leagues", [])) for c in countries),
             "catalogued_leagues_available": sum(
                 1 for country in countries for league in country["leagues"] if league["status"] == "available"
+            ),
+            "catalogued_leagues_clubs_listed_only": sum(
+                1 for country in countries for league in country["leagues"] if league["status"] == "clubs_listed_only"
             ),
             "catalogued_leagues_not_confirmed": sum(
                 1 for country in countries for league in country["leagues"] if league["status"] == "not_confirmed"
