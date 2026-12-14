@@ -39,3 +39,5 @@ uvicorn main:app --reload
 ## Notes
 
 The source's club-squad coverage percentage measures the share of listed club-seasons for which a squad is supplied; it does not measure whether every player is present in each squad. Some countries have only club lists or continental-cup participants in the source, not complete domestic-league squads. The imported list is a season snapshot, not a live transfer feed. A player may appear for more than one club if the source records a mid-season move. Estimated market value is not a transfer fee. The rating is the source's calculated player card, not an official EA Sports rating. Potential is not supplied by this source.
+
+Coverage semantics: for a catalogue league without a reliable source mapping, league-level counts such as `player_entries`, `clubs_count`, and club-squad metrics are `null` (unknown/not verified), not `0`. A numeric zero is used only after the source league has been identified and queried. The summary exposes `club_season_records_with_squad` and `club_season_records_without_squad` to clarify that these totals count club-season records, not unique clubs across multiple seasons.
