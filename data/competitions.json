@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "note": "Catalogue initial de compétitions pour SM27. Les divisions indiquent les niveaux ciblés, pas une garantie de promotion automatique. Certaines pyramides sont régionales ou organisées séparément.",
+  "countries": [
+    {
+      "country": "Angleterre",
+      "code": "ENG",
+      "flag": "🏴",
+      "leagues": [
+        {
+          "name": "Premier League",
+          "tier": 1
+        },
+        {
+          "name": "EFL Championship",
+          "tier": 2
+        },
+        {
+          "name": "EFL League One",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "FA Cup",
+        "EFL Cup",
+        "FA Community Shield"
+      ]
+    },
+    {
+      "country": "Espagne",
+      "code": "ESP",
+      "flag": "🇪🇸",
+      "leagues": [
+        {
+          "name": "LaLiga",
+          "tier": 1
+        },
+        {
+          "name": "LaLiga Hypermotion",
+          "tier": 2
+        },
+        {
+          "name": "Primera Federación",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Copa del Rey",
+        "Supercopa de España"
+      ]
+    },
+    {
+      "country": "Italie",
+      "code": "ITA",
+      "flag": "🇮🇹",
+      "leagues": [
+        {
+          "name": "Serie A",
+          "tier": 1
+        },
+        {
+          "name": "Serie B",
+          "tier": 2
+        },
+        {
+          "name": "Serie C",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Coppa Italia",
+        "Supercoppa Italiana"
+      ]
+    },
+    {
+      "country": "Allemagne",
+      "code": "GER",
+      "flag": "🇩🇪",
+      "leagues": [
+        {
+          "name": "Bundesliga",
+          "tier": 1
+        },
+        {
+          "name": "2. Bundesliga",
+          "tier": 2
+        },
+        {
+          "name": "3. Liga",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "DFB-Pokal",
+        "DFL-Supercup"
+      ]
+    },
+    {
+      "country": "France",
+      "code": "FRA",
+      "flag": "🇫🇷",
+      "leagues": [
+        {
+          "name": "Ligue 1",
+          "tier": 1
+        },
+        {
+          "name": "Ligue 2",
+          "tier": 2
+        },
+        {
+          "name": "National",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Coupe de France",
+        "Trophée des Champions"
+      ]
+    },
+    {
+      "country": "Pays-Bas",
+      "code": "NED",
+      "flag": "🇳🇱",
+      "leagues": [
+        {
+          "name": "Eredivisie",
+          "tier": 1
+        },
+        {
+          "name": "Eerste Divisie",
+          "tier": 2
+        },
+        {
+          "name": "Tweede Divisie",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "KNVB Beker",
+        "Johan Cruyff Shield"
+      ]
+    },
+    {
+      "country": "Portugal",
+      "code": "POR",
+      "flag": "🇵🇹",
+      "leagues": [
+        {
+          "name": "Liga Portugal",
+          "tier": 1
+        },
+        {
+          "name": "Liga Portugal 2",
+          "tier": 2
+        },
+        {
+          "name": "Liga 3",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Taça de Portugal",
+        "Taça da Liga",
+        "Supertaça Cândido de Oliveira"
+      ]
+    },
+    {
+      "country": "Belgique",
+      "code": "BEL",
+      "flag": "🇧🇪",
+      "leagues": [
+        {
+          "name": "Belgian Pro League",
+          "tier": 1
+        },
+        {
+          "name": "Challenger Pro League",
+          "tier": 2
+        },
+        {
+          "name": "National Division 1",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Coupe de Belgique",
+        "Supercoupe de Belgique"
+      ]
+    },
+    {
+      "country": "Turquie",
+      "code": "TUR",
+      "flag": "🇹🇷",
+      "leagues": [
+        {
+          "name": "Süper Lig",
+          "tier": 1
+        },
+        {
+          "name": "TFF 1. Lig",
+          "tier": 2
+        },
+        {
+          "name": "TFF 2. Lig",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Türkiye Kupası",
+        "Turkish Super Cup"
+      ]
+    },
+    {
+      "country": "Arabie saoudite",
+      "code": "KSA",
+      "flag": "🇸🇦",
+      "leagues": [
+        {
+          "name": "Saudi Pro League",
+          "tier": 1
+        },
+        {
+          "name": "Saudi First Division League",
+          "tier": 2
+        },
+        {
+          "name": "Saudi Second Division League",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "King's Cup",
+        "Saudi Super Cup"
+      ]
+    },
+    {
+      "country": "États-Unis",
+      "code": "USA",
+      "flag": "🇺🇸",
+      "leagues": [
+        {
+          "name": "Major League Soccer",
+          "tier": 1
+        },
+        {
+          "name": "USL Championship",
+          "tier": 2
+        },
+        {
+          "name": "USL League One",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "U.S. Open Cup",
+        "Leagues Cup"
+      ]
+    },
+    {
+      "country": "Brésil",
+      "code": "BRA",
+      "flag": "🇧🇷",
+      "leagues": [
+        {
+          "name": "Campeonato Brasileiro Série A",
+          "tier": 1
+        },
+        {
+          "name": "Série B",
+          "tier": 2
+        },
+        {
+          "name": "Série C",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Copa do Brasil",
+        "Supercopa do Brasil"
+      ]
+    },
+    {
+      "country": "Argentine",
+      "code": "ARG",
+      "flag": "🇦🇷",
+      "leagues": [
+        {
+          "name": "Liga Profesional",
+          "tier": 1
+        },
+        {
+          "name": "Primera Nacional",
+          "tier": 2
+        },
+        {
+          "name": "Torneo Federal A / Primera B Metropolitana",
+          "tier": 3,
+          "note": "Deux voies de troisième niveau parallèles selon les clubs et leur région."
+        }
+      ],
+      "domestic_cups": [
+        "Copa Argentina",
+        "Supercopa Argentina"
+      ]
+    }
+  ],
+  "continental_competitions": [
+    {
+      "confederation": "UEFA",
+      "region": "Europe",
+      "competitions": [
+        "UEFA Champions League",
+        "UEFA Europa League",
+        "UEFA Conference League",
+        "UEFA Super Cup"
+      ]
+    },
+    {
+      "confederation": "CONMEBOL",
+      "region": "Amérique du Sud",
+      "competitions": [
+        "Copa Libertadores",
+        "Copa Sudamericana",
+        "Recopa Sudamericana"
+      ]
+    },
+    {
+      "confederation": "AFC",
+      "region": "Asie",
+      "competitions": [
+        "AFC Champions League Elite",
+        "AFC Champions League Two",
+        "AFC Challenge League"
+      ]
+    },
+    {
+      "confederation": "CAF",
+      "region": "Afrique",
+      "competitions": [
+        "CAF Champions League",
+        "CAF Confederation Cup",
+        "CAF Super Cup"
+      ]
+    },
+    {
+      "confederation": "CONCACAF",
+      "region": "Amérique du Nord, centrale et Caraïbes",
+      "competitions": [
+        "CONCACAF Champions Cup",
+        "CONCACAF Central American Cup",
+        "CONCACAF Caribbean Cup"
+      ]
+    },
+    {
+      "confederation": "OFC",
+      "region": "Océanie",
+      "competitions": [
+        "OFC Champions League"
+      ]
+    }
+  ]
+}
