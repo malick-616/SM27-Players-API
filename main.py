@@ -93,8 +93,19 @@ def build_coverage():
     countries = []
     mapped_names = set()
 
+    country_code_aliases = {
+        "GER": {"GER", "DEU"},
+        "POR": {"POR", "PRT"},
+        "NED": {"NED", "NLD"},
+        "SUI": {"SUI", "CHE"},
+        "KSA": {"KSA", "SAU"},
+    }
+
     for country in competitions.get("countries", []):
         league_results = []
+        source_country_codes = country_code_aliases.get(
+            country.get("code"), {country.get("code")}
+        )
         for league in country.get("leagues", []):
             source_name = league.get("player_data_name")
             mapping_method = "catalogue_exact" if source_name else None
@@ -102,7 +113,7 @@ def build_coverage():
                 candidates = {
                     str(club.get("league"))
                     for club in club_seasons
-                    if club.get("country_code") == country.get("code")
+                    if club.get("country_code") in source_country_codes
                     and club.get("competition_level") == league.get("tier")
                     and club.get("league")
                 }
