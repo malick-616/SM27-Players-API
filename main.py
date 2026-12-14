@@ -14,7 +14,7 @@ CLUB_SEASONS_FILE = BASE_DIR / "data" / "club_seasons.json"
 LOAD_ERROR = None
 SEASON = "2026/27"
 
-app = FastAPI(title="SM27 Players API", version="1.3.0")
+app = FastAPI(title="SM27 Players API", version="1.4.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -110,16 +110,23 @@ def build_coverage():
             source_name = league.get("player_data_name")
             mapping_method = "catalogue_exact" if source_name else None
             if not source_name and club_coverage_available:
-                candidates = {
-                    str(club.get("league"))
-                    for club in club_seasons
+                candidate_rows = [
+                    club for club in club_seasons
                     if club.get("country_code") in source_country_codes
                     and club.get("competition_level") == league.get("tier")
                     and club.get("league")
-                }
-                if len(candidates) == 1:
+                ]
+                candidates = {str(club.get("league")) for club in candidate_rows}
+                # Les libelles generiques regroupant plusieurs divisions ne sont
+                # jamais affectes automatiquement a une division precise.
+                generic_labels = ("autres divisions", "other divisions", "lower divisions")
+                if (
+                    len(candidates) == 1
+                    and len(candidate_rows) >= 5
+                    and not any(label in next(iter(candidates)).casefold() for label in generic_labels)
+                ):
                     source_name = next(iter(candidates))
-                    mapping_method = "source_country_and_tier"
+                    mapping_method = "source_country_and_tier";
 
             if source_name:
                 mapped_names.add(source_name)
@@ -140,8 +147,8 @@ def build_coverage():
                 if expected_clubs else None
             )
             club_names = {p.get("club") for p in rows if p.get("club")}
-            is_available = bool(rows) or clubs_with_squad > 0
-            clubs_listed_only = bool(club_rows) and clubs_with_squad == 0 and not rows
+            clubs_listed_only = bool(club_rows) and clubs_with_squad == 0
+            is_available = clubs_with_squad > 0 or (bool(rows) and not club_rows)
 
             league_results.append({
                 "name": league.get("name"),
@@ -209,6 +216,20 @@ def build_coverage():
     total_clubs_with_squad = sum(
         1 for club in club_seasons if (club.get("listed_player_count") or 0) > 0
     )
+    clubs_without_squad_details = [
+        {
+            "club": club.get("club") or club.get("club_source_name"),
+            "league": club.get("league"),
+            "competition_code": club.get("competition_code"),
+            "country_code": club.get("country_code"),
+            "competition_level": club.get("competition_level"),
+            "listed_player_count": club.get("listed_player_count") or 0,
+            "known_gap_reason": club.get("known_gap_reason"),
+            "source_title": club.get("source_title"),
+        }
+        for club in club_seasons
+        if (club.get("listed_player_count") or 0) <= 0
+    ]
     return {
         "season": SEASON,
         "source": "OpenFootballBase",
@@ -240,6 +261,7 @@ def build_coverage():
         ),
         "countries": countries,
         "other_leagues_in_player_data": other_leagues,
+        "clubs_without_squad": clubs_without_squad_details,
     }
 
 
