@@ -1,4 +1,5 @@
 import json
+from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -10,8 +11,9 @@ BASE_DIR = Path(__file__).parent
 DATA_FILE = BASE_DIR / "data" / "players.json"
 COMPETITIONS_FILE = BASE_DIR / "data" / "competitions.json"
 LOAD_ERROR = None
+SEASON = "2026/27"
 
-app = FastAPI(title="SM27 Players API", version="1.1.0")
+app = FastAPI(title="SM27 Players API", version="1.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -19,6 +21,7 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
 
 @lru_cache(maxsize=1)
 def load_players():
@@ -42,6 +45,7 @@ def load_players():
         print(f"ERREUR DONNEES : {LOAD_ERROR}")
         return []
 
+
 @lru_cache(maxsize=1)
 def load_competitions():
     if not COMPETITIONS_FILE.exists():
@@ -53,33 +57,125 @@ def load_competitions():
     except (OSError, json.JSONDecodeError):
         return {"countries": [], "continental_competitions": []}
 
+
+def build_coverage():
+    """Mesure les données réellement présentes, sans prétendre mesurer les effectifs complets."""
+    players = load_players()
+    competitions = load_competitions()
+
+    by_league = defaultdict(list)
+    for player in players:
+        league = player.get("league")
+        if league:
+            by_league[str(league)].append(player)
+
+    catalogued_names = set()
+    countries = []
+    mapped_names = set()
+
+    for country in competitions.get("countries", []):
+        league_results = []
+        for league in country.get("leagues", []):
+            source_name = league.get("player_data_name")
+            if source_name:
+                mapped_names.add(source_name)
+                catalogued_names.add(source_name)
+
+            rows = by_league.get(source_name, []) if source_name else []
+            club_names = {p.get("club") for p in rows if p.get("club")}
+            is_available = bool(rows)
+
+            league_results.append({
+                "name": league.get("name"),
+                "tier": league.get("tier"),
+                "player_data_name": source_name,
+                "status": "available" if is_available else "not_confirmed",
+                "player_entries": len(rows),
+                "clubs_count": len(club_names),
+                "squad_completeness": "not_measured",
+                "note": (
+                    "Des entrées joueur/club sont présentes. Cela ne garantit pas que l'effectif du championnat soit complet."
+                    if is_available else
+                    "Aucune entrée correspondant à cette ligue n'a été trouvée dans le fichier de joueurs actuel."
+                ),
+            })
+
+        countries.append({
+            "country": country.get("country"),
+            "code": country.get("code"),
+            "flag": country.get("flag"),
+            "leagues": league_results,
+        })
+
+    other_leagues = []
+    for league_name, rows in sorted(by_league.items()):
+        if league_name in mapped_names:
+            continue
+        other_leagues.append({
+            "name": league_name,
+            "status": "available",
+            "player_entries": len(rows),
+            "clubs_count": len({p.get("club") for p in rows if p.get("club")}),
+            "squad_completeness": "not_measured",
+        })
+
+    return {
+        "season": SEASON,
+        "source": "OpenFootballBase",
+        "summary": {
+            "player_club_entries": len(players),
+            "leagues_with_player_data": len(by_league),
+            "clubs_with_player_data": len({p.get("club") for p in players if p.get("club")}),
+            "catalogued_countries": len(countries),
+            "catalogued_leagues": sum(len(c.get("leagues", [])) for c in countries),
+            "catalogued_leagues_available": sum(
+                1 for c in countries for league in c["leagues"] if league["status"] == "available"
+            ),
+            "catalogued_leagues_not_confirmed": sum(
+                1 for c in countries for league in c["leagues"] if league["status"] == "not_confirmed"
+            ),
+        },
+        "completeness_policy": (
+            "La présence de joueurs et de clubs est mesurée à partir du fichier importé. "
+            "Le taux de complétude des effectifs n'est pas calculé, car le fichier players.json "
+            "ne contient pas le nombre total de clubs attendus par championnat."
+        ),
+        "countries": countries,
+        "other_leagues_in_player_data": other_leagues,
+    }
+
+
 @app.get("/")
 def root():
     return {"name": "SM27 Players API", "status": "online", "docs": "/docs"}
+
 
 @app.get("/api/health")
 def health():
     return {
         "status": "ok",
         "players_loaded": len(load_players()),
-        "season": "2026/27",
+        "season": SEASON,
         "data_file_exists": DATA_FILE.exists(),
         "data_file_size_bytes": DATA_FILE.stat().st_size if DATA_FILE.exists() else 0,
         "data_load_error": LOAD_ERROR,
     }
 
+
 @app.get("/api/meta")
 def metadata():
     return {
-        "season": "2026/27",
+        "season": SEASON,
         "players_loaded": len(load_players()),
         "player_data_source": "OpenFootballBase",
         "player_data_license": "CC BY-SA 4.0",
         "player_data_source_url": "https://github.com/florentfougeres/OpenFootballBase-Data",
+        "coverage_endpoint": "/api/coverage",
         "ratings_note": "La note est une carte calculée par la source, pas une note officielle EA Sports.",
         "potential_note": "Le potentiel n'est pas fourni par cette source.",
         "market_value_note": "La valeur marchande est une estimation, pas un prix de transfert garanti.",
     }
+
 
 @app.get("/api/players")
 def get_players(
@@ -121,10 +217,12 @@ def get_players(
         "players": players[offset:offset + limit],
     }
 
+
 @app.get("/api/leagues")
 def get_leagues():
     players = load_players()
     return {"leagues": sorted({p.get("league") for p in players if p.get("league")})}
+
 
 @app.get("/api/clubs")
 def get_clubs(league: Optional[str] = None):
@@ -141,13 +239,21 @@ def get_clubs(league: Optional[str] = None):
             }
     return {"clubs": list(clubs.values())}
 
+
+@app.get("/api/coverage")
+def get_coverage():
+    return build_coverage()
+
+
 @app.get("/api/competitions")
 def get_competitions():
     return load_competitions()
 
+
 @app.get("/api/countries")
 def get_countries():
     return {"countries": load_competitions().get("countries", [])}
+
 
 @app.get("/api/continental-competitions")
 def get_continental_competitions():
