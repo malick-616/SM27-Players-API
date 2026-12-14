@@ -7,6 +7,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 DATA_FILE = Path(__file__).parent / "data" / "players.json"
+COMPETITIONS_FILE = Path(__file__).parent / "data" / "competitions.json"
 
 app = FastAPI(title="SM27 Players API", version="1.0.0")
 
@@ -17,6 +18,16 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+def load_competitions():
+    if not COMPETITIONS_FILE.exists():
+        return {"countries": [], "continental_competitions": []}
+    try:
+        with COMPETITIONS_FILE.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {"countries": [], "continental_competitions": []}
+    except (OSError, json.JSONDecodeError):
+        return {"countries": [], "continental_competitions": []}
 
 def load_players():
     if not DATA_FILE.exists():
@@ -70,3 +81,16 @@ def get_clubs(league: Optional[str] = None):
     if league:
         players = [p for p in players if str(p.get("league", "")).casefold() == league.casefold()]
     return {"clubs": sorted({p.get("club") for p in players if p.get("club")})}
+
+
+@app.get("/api/competitions")
+def get_competitions():
+    return load_competitions()
+
+@app.get("/api/countries")
+def get_countries():
+    return {"countries": load_competitions().get("countries", [])}
+
+@app.get("/api/continental-competitions")
+def get_continental_competitions():
+    return {"competitions": load_competitions().get("continental_competitions", [])}
