@@ -167,7 +167,7 @@ async function loadTransfermarkt(){
     tmState="Connexion à l’API des joueurs…";tmValueState="Lecture des valeurs estimatives…";render();
     const coverage=await apiJSON("/api/coverage");
     const countryRows=coverage.countries||[];
-    const countryAliases={france:["france"],angleterre:["england","unitedkingdom"],espagne:["spain"],italie:["italy"],allemagne:["germany"]};
+    const countryAliases={france:["france"],angleterre:["angleterre","england","unitedkingdom"],espagne:["espagne","spain"],italie:["italie","italy"],allemagne:["allemagne","germany"]};
     const tasks=LGS.map(async L=>{
       const aliases=countryAliases[normKey(L[1])]||[normKey(L[1])];
       const country=countryRows.find(c=>aliases.includes(normKey(c.country)));
