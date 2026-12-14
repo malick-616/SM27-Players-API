@@ -14,7 +14,7 @@ CLUB_SEASONS_FILE = BASE_DIR / "data" / "club_seasons.json"
 LOAD_ERROR = None
 SEASON = "2026/27"
 
-app = FastAPI(title="SM27 Players API", version="1.2.0")
+app = FastAPI(title="SM27 Players API", version="1.3.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -242,6 +242,8 @@ def health():
     return {
         "status": "ok",
         "players_loaded": len(load_players()),
+        "club_seasons_loaded": len(load_club_seasons()),
+        "club_seasons_file_exists": CLUB_SEASONS_FILE.exists(),
         "season": SEASON,
         "data_file_exists": DATA_FILE.exists(),
         "data_file_size_bytes": DATA_FILE.stat().st_size if DATA_FILE.exists() else 0,
@@ -254,6 +256,8 @@ def metadata():
     return {
         "season": SEASON,
         "players_loaded": len(load_players()),
+        "club_seasons_loaded": len(load_club_seasons()),
+        "coverage_endpoint": "/api/coverage",
         "player_data_source": "OpenFootballBase",
         "player_data_license": "CC BY-SA 4.0",
         "player_data_source_url": "https://github.com/florentfougeres/OpenFootballBase-Data",
