@@ -382,7 +382,28 @@ function cupSim(){let q=qual().sort(()=>Math.random()-.5);const N=["Huitièmes",
 const ccup=()=>{const q=qual();return `<div class="pn"><h3>Ligue des champions</h3><div class="mu">Disputée en fin de saison par les 3 premiers de chaque 1re division et le meilleur 4e.</div><div class="row">${q.includes(me())?"✅ Votre club est actuellement qualifié.":"❌ Votre club n’est pas qualifié pour l’instant."}</div><div class="mu">Qualifiés : ${q.map(k=>k.n).join(", ")}</div></div>`+(G.cup?`<div class="pn"><h3>Dernière édition (saison ${G.cup.season}) · Vainqueur : ${G.cup.win}</h3>${G.cup.rounds.map(([n,ms])=>`<div class="mu" style="margin-top:6px">${n}</div>${ms.map(m=>`<div class="row"><b>${m[0]}</b><span>${m[1]} – ${m[2]}${m[4]}</span><b style="text-align:right">${m[3]}</b></div>`).join("")}`).join("")}</div>`:"")};
 const nm=i=>{const o=G.clubs[M.opp],p=i<11?pl(G.lineup[i]):o.pl.find(z=>z.id===M.ox[i-11]);return p?p.n.split(" ")[1]:""};
 function nextPass(T){const Q=M.pp,h=M.hold==null?9:M.hold;let s=T[h][2];if(Math.random()>.72)s=Math.random()<M.poss?0:1;const bp=M.bp,d=i=>Math.hypot(Q[i][0]-bp[0],Q[i][1]-bp[1]),fw=s?-1:1,c=T.map((q,i)=>i).filter(i=>T[i][2]===s&&i!==h).sort((a,b)=>d(a)-d(b)).slice(0,4);M.hold=Math.random()<.5?c.reduce((a,b)=>Q[b][0]*fw>Q[a][0]*fw?b:a):P(c)}
-function startG(o){newGame(o);if(ui.mode==="pres"){G.pres=true;initPres()}S();render()}
+function startG(o){
+  try{
+    if(!tmReady){
+      toast("Les joueurs ne sont pas encore prêts : "+tmState);
+      console.warn("SM27 démarrage bloqué : tmReady=false", {tmState,tmPlayers:tmPlayers.length});
+      return;
+    }
+    newGame(o);
+    if(!G||!Array.isArray(G.clubs)||!G.clubs.length){
+      toast("Le jeu n’a pas pu créer les clubs. Consulte la console pour le diagnostic.");
+      console.error("SM27 démarrage interrompu : état du jeu incomplet", {G,tmReady,tmPlayers:tmPlayers.length});
+      return;
+    }
+    if(ui.mode==="pres"){G.pres=true;initPres()}
+    S();render();
+  }catch(e){
+    console.error("SM27 erreur au démarrage du jeu",e);
+    const message=e&&e.message?e.message:String(e);
+    const app=document.querySelector("#app");
+    if(app)app.innerHTML='<div class="intro"><h1>Erreur au démarrage</h1><p>Le jeu a rencontré cette erreur :</p><pre style="white-space:pre-wrap;color:#ff8b8b">'+String(message).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</pre><button class="cta" onclick="location.reload()">Recharger</button></div>';
+  }
+}
 function quick(){for(let k=0;k<90;k++)tick();const o=G.clubs[M.opp],c=me(),[a,b]=M.g;ui.res={t:M.home?`${c.n} ${a} – ${b} ${o.n}`:`${o.n} ${b} – ${a} ${c.n}`,ev:M.ev.filter(e=>e.includes("BUT")).reverse(),inj:M.inj.slice()};procMatch()}
 const CUPR=[5,10,15,20,25],CN={France:"Coupe de France",Angleterre:"FA Cup",Espagne:"Copa del Rey",Italie:"Coupe d’Italie",Allemagne:"Coupe d’Allemagne"},CRN=["16es de finale","8es de finale","Quarts de finale","Demi-finales","Finale"];
 function initCup(){const t={};G.clubs.forEach((k,i)=>{const ct=LGS[k.lg][1];(t[ct]=t[ct]||[]).push(i)});return{rd:0,t,log:[],win:null}}
