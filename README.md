@@ -4,7 +4,7 @@ API backend for the SM27 football manager game.
 
 ## Data import
 
-At each Render build, `import_players.py` downloads the latest OpenFootballBase public data release and imports the selected season (default: `2026/27`) into `data/players.json`.
+At each Render build, `import_players.py` downloads the latest OpenFootballBase public data release and imports the selected season (default: `2026/27`) into `data/players.json`. It also exports the source's club-season register to `data/club_seasons.json` when that table is present.
 
 The import includes player names, club, competition, position, nationality, shirt number and, when present in the source release, the source's player-card rating and estimated market value. The source does not provide an EA Sports rating or a potential field. Missing values remain null; they are not invented.
 
@@ -34,7 +34,8 @@ uvicorn main:app --reload
 - `GET /api/competitions` national and continental competition catalogue
 - `GET /api/countries` countries, league divisions and domestic cups
 - `GET /api/continental-competitions` continental competition groups
+- `GET /api/coverage` player entries, clubs listed by the source, clubs with/without a squad, and club-squad coverage where the source provides the club-season register
 
 ## Notes
 
-The imported list is a season snapshot, not a live transfer feed. A player may appear for more than one club if the source records a mid-season move. Estimated market value is not a transfer fee. The rating is the source's calculated player card, not an official EA Sports rating. Potential is not supplied by this source.
+The source's club-squad coverage percentage measures the share of listed club-seasons for which a squad is supplied; it does not measure whether every player is present in each squad. Some countries have only club lists or continental-cup participants in the source, not complete domestic-league squads. The imported list is a season snapshot, not a live transfer feed. A player may appear for more than one club if the source records a mid-season move. Estimated market value is not a transfer fee. The rating is the source's calculated player card, not an official EA Sports rating. Potential is not supplied by this source.
