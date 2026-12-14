@@ -51,6 +51,8 @@ def safe_extract_selected(archive: Path, work: Path):
             raise RuntimeError(f"Saison {SEASON} absente. Saisons disponibles : {available}")
 
         selected = {"squad": season_info["files"]["squad"]["path"]}
+        if season_info.get("files", {}).get("club_season", {}).get("path"):
+            selected["club_season"] = season_info["files"]["club_season"]["path"]
         tables = manifest.get("tables", {})
         for table in ("club", "competition", "player_rating", "player_value"):
             if table in tables:
@@ -173,6 +175,46 @@ def main():
         print(f"Fichier écrit : {OUT} ({size} octets).")
         if size <= 3:
             raise RuntimeError(f"Le fichier généré est anormalement petit : {size} octets.")
+        if "club_season" in files:
+            club_season_sql = sql_path(files["club_season"])
+            club_joins = []
+            club_select = [
+                "cs.competition AS competition_code",
+                "cs.club AS club_source_name",
+                "try_cast(cs.players AS INTEGER) AS listed_player_count",
+                "cs.known_gap_reason",
+                "cs.source_title",
+                "cs.source_revid",
+                "cs.source_lang",
+                "NULL::VARCHAR AS club",
+                "NULL::VARCHAR AS club_logo",
+                "NULL::VARCHAR AS league",
+            ]
+            if "club" in files:
+                p = sql_path(files["club"])
+                club_joins.append(f"LEFT JOIN read_parquet({p}) c ON c.wikipedia_title = cs.club")
+                club_select[7] = "coalesce(nullif(c.name_fr, ''), nullif(c.name_en, ''), cs.club) AS club"
+                club_select[8] = "c.logo_commons_url AS club_logo"
+            if "competition" in files:
+                p = sql_path(files["competition"])
+                club_joins.append(f"LEFT JOIN read_parquet({p}) cp ON cp.code = cs.competition")
+                club_select[9] = "coalesce(nullif(cp.name_fr, ''), nullif(cp.name_en, ''), cs.competition) AS league"
+            club_query = f"""
+            SELECT {", ".join(club_select)}
+            FROM read_parquet({club_season_sql}) cs
+            {" ".join(club_joins)}
+            ORDER BY league, club
+            """
+            club_rows = con.execute(club_query).fetchall()
+            club_columns = [d[0] for d in con.description]
+            club_seasons = [dict(zip(club_columns, row)) for row in club_rows]
+            club_out = ROOT_DIR / "data" / "club_seasons.json"
+            with club_out.open("w", encoding="utf-8") as f:
+                json.dump(club_seasons, f, ensure_ascii=False, separators=(",", ":"), default=str)
+            print(f"Couverture clubs : {len(club_seasons)} clubs-saisons écrits dans {club_out} ({club_out.stat().st_size} octets).")
+        else:
+            print("ATTENTION : table club_season absente ; les indicateurs de couverture des clubs ne seront pas disponibles.")
+
         print("Attribution des données : OpenFootballBase, Wikipedia CC BY-SA 4.0 et Wikidata CC0.")
         con.close()
 
