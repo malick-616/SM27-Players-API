@@ -88,7 +88,7 @@ let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmVa
 // Initialisation de l'application : indispensable avant le premier render().
 let G=null, M=null;
 const me=()=>G.clubs[G.me];
-const ui={ic:0,mode:"coach",io:false,nb:false,set:false,pd:0,pm:null,sel:null,tt:"ap",pf:"",mo:0,ma:40,cl:0,open:"ap",res:null};
+const ui={ic:0,mode:"coach",io:false,nb:false,set:false,pd:0,pm:null,sel:null,tt:"ap",pf:"",mo:0,ma:40,cl:0,open:"ap",res:null,showIntro:true};
 const FN=["Pep","Carlo","Mikel","Jürgen","Luis","Diego","Unai","Thomas","Roberto","Arne","Xabi","Hansi"];
 const LN=["Guardiola","Ancelotti","Arteta","Klopp","Enrique","Simeone","Emery","Tuchel","De Zerbi","Slot","Alonso","Flick"];
 const SUBS={eq:true,tr:true,mg:true,ch:true};
@@ -399,6 +399,7 @@ function startG(o){
       return;
     }
     if(ui.mode==="pres"){G.pres=true;initPres()}
+    ui.showIntro=false;
     S();render();
   }catch(e){
     console.error("SM27 erreur au démarrage du jeu",e);
@@ -428,10 +429,10 @@ function presPage(){const m=G.mgr;
 function signP(p,o){const c=me(),cl=p.club;G.mkt=G.mkt.filter(x=>x!==p);delete p.ask;delete p.club;c.pl.push(p);G.bud-=o;G.mine.i.push({n:p.n,ovr:p.ovr,amt:o});G.tx.unshift({n:p.n,pos:p.pos,ovr:p.ovr,fl:p.fl,f:cl,t:c.n,amt:o,d:dt(G.round)});msg("✍ Transfert",`${p.n} (${p.ovr}/99) signe pour ${fmt(o)}.`)}
 const PAGES={ap:ap_,in:in_,pr:presPage,tac:()=>G.pres?pnote():tac(),eq,cal,tr,mg,ch,cn:ncup,cc:ccup,ci:()=>cup("Coupes internationales"),st:()=>inf("st"),zc:()=>inf("zc"),en:()=>inf("en"),su:()=>inf("su"),cf:()=>inf("cf")};
 function intro(){const ic=ui.ic||0,L=LGS[ic],t=L[2];
-  return `<div class="intro"><h1 class="hd" style="font-size:42px;margin:0">⚽ SM27 <span style="color:var(--tl)">Soccer Manager</span></h1><div class="row"><b>Mode de jeu :</b><button class="${ui.mode==="pres"?"":"cta"}" style="${ui.mode==="pres"?"":"font-size:14px;padding:6px 14px"}" data-a="imd" data-i="coach">🧑‍🏫 Entraîneur</button><button class="${ui.mode==="pres"?"cta":""}" style="${ui.mode==="pres"?"font-size:14px;padding:6px 14px":""}" data-a="imd" data-i="pres">👔 Président</button></div><div class="mu">${ui.mode==="pres"?"Tu diriges le club : un manager gère l’équipe et tu ne vois que les résultats, sauf si tu choisis d’assister au match.":"Tu choisis toi-même la composition, la tactique et les remplacements."}</div><div class="pn"><b>Base Transfermarkt</b><div class="mu">${tmState}<br>${tmValueState}</div><small class="mu">Les notes et potentiels sont des estimations de jeu ; les valeurs de marché proviennent de l’historique Transfermarkt lorsqu’il est disponible.</small></div><p class="mu">Choisis un championnat, puis ton club.</p><div class="row" style="flex-wrap:wrap">${LGS.map((l,i)=>`<button class="${i===ic?"cta":""}" style="${i===ic?"font-size:14px;padding:6px 14px":""}" data-a="ilg" data-i="${i}">${l[0]}</button>`).join("")}</div><div class="grid" style="margin-top:10px">${L[3].split("|").map((n,i)=>{const pr=t===1?(i<2?5:i<6?4:i<12?3:2):(i<4?3:i<10?2:1);return `<div class="cc" data-a="pick" data-i="${ic*16+i}" style="border-top:4px solid ${hc(n)}"><b class="hd" style="font-size:19px">${n}</b><div style="color:var(--or)">${"★".repeat(pr)}</div><small class="mu">Budget ${t===1?20+pr*20:5+pr*5} M€<br>Objectif : ${OBJ[t===1?pr:pr+10]}</small></div>`}).join("")}</div><div class="pn"><h3>Créer mon club (dans ${L[0]})</h3><div class="row"><input id="cn" placeholder="Nom du club" maxlength="22"> Couleur <input id="cc" type="color" value="#17b897" style="padding:0;width:44px"><button class="cta" style="font-size:15px" data-a="cust">CRÉER ET COMMENCER</button></div></div><button data-a="exp">Importer une sauvegarde</button></div>`}
+  return `<div class="intro">${G?`<div class="pn row" style="justify-content:space-between"><span>Une sauvegarde existe (${me().n}).</span><button class="cta" data-a="resume">REPRENDRE LA PARTIE</button></div>`:""}<h1 class="hd" style="font-size:42px;margin:0">⚽ SM27 <span style="color:var(--tl)">Soccer Manager</span></h1><div class="row"><b>Mode de jeu :</b><button class="${ui.mode==="pres"?"":"cta"}" style="${ui.mode==="pres"?"":"font-size:14px;padding:6px 14px"}" data-a="imd" data-i="coach">🧑‍🏫 Entraîneur</button><button class="${ui.mode==="pres"?"cta":""}" style="${ui.mode==="pres"?"font-size:14px;padding:6px 14px":""}" data-a="imd" data-i="pres">👔 Président</button></div><div class="mu">${ui.mode==="pres"?"Tu diriges le club : un manager gère l’équipe et tu ne vois que les résultats, sauf si tu choisis d’assister au match.":"Tu choisis toi-même la composition, la tactique et les remplacements."}</div><div class="pn"><b>Base Transfermarkt</b><div class="mu">${tmState}<br>${tmValueState}</div><small class="mu">Les notes et potentiels sont des estimations de jeu ; les valeurs de marché proviennent de l’historique Transfermarkt lorsqu’il est disponible.</small></div><p class="mu">Choisis un championnat, puis ton club.</p><div class="row" style="flex-wrap:wrap">${LGS.map((l,i)=>`<button class="${i===ic?"cta":""}" style="${i===ic?"font-size:14px;padding:6px 14px":""}" data-a="ilg" data-i="${i}">${l[0]}</button>`).join("")}</div><div class="grid" style="margin-top:10px">${L[3].split("|").map((n,i)=>{const pr=t===1?(i<2?5:i<6?4:i<12?3:2):(i<4?3:i<10?2:1);return `<div class="cc" data-a="pick" data-i="${ic*16+i}" style="border-top:4px solid ${hc(n)}"><b class="hd" style="font-size:19px">${n}</b><div style="color:var(--or)">${"★".repeat(pr)}</div><small class="mu">Budget ${t===1?20+pr*20:5+pr*5} M€<br>Objectif : ${OBJ[t===1?pr:pr+10]}</small></div>`}).join("")}</div><div class="pn"><h3>Créer mon club (dans ${L[0]})</h3><div class="row"><input id="cn" placeholder="Nom du club" maxlength="22"> Couleur <input id="cc" type="color" value="#17b897" style="padding:0;width:44px"><button class="cta" style="font-size:15px" data-a="cust">CRÉER ET COMMENCER</button></div></div><button data-a="exp">Importer une sauvegarde</button></div>`}
 const ioMod=()=>`<div class="mod"><div class="pn"><h3>Sauvegarde JSON</h3><p class="mu">Copie ce texte pour exporter, ou colle une sauvegarde puis clique sur Importer.</p><textarea id="io">${G?JSON.stringify(G).replace(/&/g,"&amp;").replace(/</g,"&lt;"):""}</textarea><div class="row"><button class="cta" style="font-size:14px;padding:6px 16px" data-a="imp">Importer</button><button data-a="cls">Fermer</button></div></div></div>`;
 function render(){
-  const A=$("#app");if(!G){A.innerHTML=intro()+(ui.io?ioMod():"");return}
+  const A=$("#app");if(!G||ui.showIntro){A.innerHTML=intro()+(ui.io?ioMod():"");return}
   if(M){A.innerHTML=matchPage();if(M.st!=="pre")upd();drawM();return}
   const c=me(),un=G.inbox.filter(m=>m.u).length,[k,s]=G.tab.split(".");
   let h=`<div id="top">${bdg(c)}<b class="hd" style="font-size:19px">${c.n}</b><span class="pill">${dt(Math.min(G.round,NR-1))}</span><span class="pill">💶 ${fmt(G.bud)}</span><span class="sp"></span>${G.pend?`<button class="cta" data-a="rs">CONTINUER</button>`:`${G.pres?`<button data-a="watch">👁 Assister</button>`:""}<button class="cta" data-a="play">CONTINUER ▶</button>`}<button data-a="set" title="Paramètres">⚙</button></div>`;
@@ -444,7 +445,7 @@ function render(){
 }
 /* ===== ÉVÉNEMENTS ===== */
 function swap(a,b){const i=G.lineup.indexOf(a),j=G.lineup.indexOf(b);if(i>=0&&j>=0){G.lineup[i]=b;G.lineup[j]=a}else if(i>=0)G.lineup[i]=b;else if(j>=0)G.lineup[j]=a}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,c=G&&me();if(ui.set&&a!=="set"&&a!=="new")ui.set=false;
+document.addEventListener("click",e=>{const target=e.target;const b=target instanceof Element?target.closest("[data-a]"):null;if(!b)return;const a=b.dataset.a,i=b.dataset.i,c=G&&me();if(ui.set&&a!=="set"&&a!=="new")ui.set=false;if(a==="resume"){ui.showIntro=false;render();return}
   if(a==="ilg"){ui.ic=+i;render()}
   else if(a==="imd"){ui.mode=i;render()}
   else if(a==="pick"){startG({i:+i})}
@@ -489,6 +490,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
 document.addEventListener("change",e=>{const k=e.target.dataset.s;if(!k||k==="tc"||k==="mtc"||k==="pk")return;const v=e.target.value;if(k==="cl")ui.cl=+v;else if(k==="pf")ui.pf=v;else if(k==="mo")ui.mo=+v||0;else if(k==="ma")ui.ma=+v||40;render()});
 document.addEventListener("input",e=>{const k=e.target.dataset.s;if(k==="pk"){G[e.target.dataset.k]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;S();return}if(k!=="tc"&&k!=="mtc")return;const v=+e.target.value,f=e.target.dataset.k;e.target.nextElementSibling.textContent=v;if(k==="mtc"){M.tc[f]=v;G.tc[f]=v}else G.tc[f]=v;S()});
 try{G=JSON.parse(localStorage.getItem("sm27v6"))}catch(e){G=null}
+ui.showIntro=true;
 try{render()}catch(e){console.error("Erreur d’affichage SM27",e);G=null;document.querySelector("#app").innerHTML="<div class=\"intro\"><h1>SM27 – Soccer Manager</h1><p>Une erreur a empêché le chargement. Recharge la page.</p></div>"}
 loadTransfermarkt();
 </script>
