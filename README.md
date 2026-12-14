@@ -22,7 +22,7 @@ uvicorn main:app --reload
 ## Endpoints
 
 - `GET /` API status
-- `GET /api/health` status, player count and season
+- `GET /api/health` status, player count, club-season count and season
 - `GET /api/meta` source and data caveats
 - `GET /api/players?offset=0&limit=50` paginated player list (maximum 200)
 - `GET /api/players?search=Mbappe` search by player name
@@ -34,7 +34,7 @@ uvicorn main:app --reload
 - `GET /api/competitions` national and continental competition catalogue
 - `GET /api/countries` countries, league divisions and domestic cups
 - `GET /api/continental-competitions` continental competition groups
-- `GET /api/coverage` player entries, clubs listed by the source, clubs with/without a squad, and club-squad coverage where the source provides the club-season register
+- `GET /api/coverage` player entries, clubs listed by the source, clubs with/without a squad, and club-squad coverage where the source provides the club-season register. League statuses distinguish `available`, `clubs_listed_only` and `not_confirmed`; missing catalogue mappings can be matched from the source country code and division level when unambiguous.
 
 ## Notes
 
