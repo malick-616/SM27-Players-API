@@ -110,7 +110,8 @@ function ageValueFactor(age){return age<=26?1:Math.max(.12,1-(age-26)*.105)}
 function setV(p){if(p.tmBaseVal!==undefined){p.val=+(Math.max(.01,p.tmBaseVal*Math.pow(1.055,p.ovr-p.tmBaseOvr)*(ageValueFactor(p.age)/ageValueFactor(p.tmBaseAge))*(1+Math.min(.16,(p.lastSeasonGoals||0)*.004))).toFixed(2))}else p.val=+(Math.pow(p.ovr/50,6)*.8*(p.age<24?1.4:p.age>31?.5:1)).toFixed(2);p.wage=+(p.val*.08+.02).toFixed(2)}
 function rowClub(r){return field(r,"Current club","current_club","club")||"Club inconnu"}
 function rowCountry(r){return field(r,"nationality","Citizenship","Citizenship Country","citizenship_country")||""}
-function clubMatch(a,b){const x=normKey(a),y=normKey(b);if(!x||!y)return false;if(x===y||x.includes(y)||y.includes(x))return true;const aliases={paris:"parissaintgermain",parissg:"parissaintgermain",marseille:"olympiquedemarseille",lyon:"olympiquelyonnais",monaco:"asmonaco",barcelone:"fcbarcelona",atleticomadrid:"atleticodemadrid",seville:"sevillafc",naples:"sscnapoli",inter:"intermilan",milan:"acmilan",dortmund:"borussiadortmund",leverkusen:"bayer04leverkusen",leipzig:"rbleipzig",francfort:"eintrachtfrankfurt",bayernmunich:"fcbayernmunich"};return aliases[x]===y||aliases[y]===x}
+function canonicalClubName(value){let k=normKey(value).replace(/(footballclub|football|club|fc|cf|afc|ssc)$/,"");const aliases={psg:"parissaintgermain",parissg:"parissaintgermain",paris:"parissaintgermain",marseille:"olympiquedemarseille",lyon:"olympiquelyonnais",monaco:"asmonaco",barcelone:"barcelona",fcbarcelona:"barcelona",atleticomadrid:"atleticodemadrid",seville:"sevilla",sevillafc:"sevilla",naples:"napoli",sscnapoli:"napoli",inter:"intermilan",milan:"acmilan",dortmund:"borussiadortmund",leverkusen:"bayerleverkusen",leipzig:"rbleipzig",francfort:"eintrachtfrankfurt",manchestercity:"mancity",manchesterunited:"manutd",westhamunited:"westham",wolves:"wolverhamptonwanderers",gladbach:"borussiamonchengladbach",athleticbilbao:"athleticclub",betis:"realbetis",valence:"valencia",gerone:"girona",majorque:"mallorca",saintetienne:"asse",saintpauli:"stpauli"};return aliases[k]||k}
+function clubMatch(a,b){const x=canonicalClubName(a),y=canonicalClubName(b);if(!x||!y)return false;return x===y||(Math.min(x.length,y.length)>=7&&(x.includes(y)||y.includes(x)))}
 function isPlayableLeagueClub(name){return LGS.some(L=>L[3].split("|").some(n=>clubMatch(name,n)))}
 function clubLogoFromRow(row){const direct=field(row,"club_logo","logo");if(direct)return direct;const u=field(row,"Current club URL","current_club_url");const m=u.match(/verein\/(\d+)/);return m?`https://tmssl.akamaized.net/images/wappen/head/${m[1]}.png`:""}
 function logoForClub(name){const key=normKey(name);if(tmClubLogos.has(key))return tmClubLogos.get(key);for(const [club,url] of tmClubLogos){if(clubMatch(club,name))return url}return ""}
@@ -171,7 +172,7 @@ async function loadTransfermarkt(){
       if(!chosen)return [];
       const all=[];let offset=0,total=Infinity;
       while(offset<total){
-        const data=await apiJSON("/api/players?league="+encodeURIComponent(chosen.player_data_name)+"&limit=200&offset="+offset);
+        const data=await apiJSON("/api/players?league_exact="+encodeURIComponent(chosen.player_data_name)+"&limit=200&offset="+offset);
         const page=data.players||[];total=Number(data.total)||0;
         for(const p of page)all.push(p);
         if(!page.length)break;offset+=page.length;
