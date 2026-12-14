@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 BASE_DIR = Path(__file__).parent
 DATA_FILE = BASE_DIR / "data" / "players.json"
 COMPETITIONS_FILE = BASE_DIR / "data" / "competitions.json"
+CLUB_SEASONS_FILE = BASE_DIR / "data" / "club_seasons.json"
 LOAD_ERROR = None
 SEASON = "2026/27"
 
@@ -58,18 +59,37 @@ def load_competitions():
         return {"countries": [], "continental_competitions": []}
 
 
+@lru_cache(maxsize=1)
+def load_club_seasons():
+    if not CLUB_SEASONS_FILE.exists():
+        return []
+    try:
+        with CLUB_SEASONS_FILE.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERREUR COUVERTURE CLUBS : {exc}")
+        return []
+
+
 def build_coverage():
-    """Mesure les données réellement présentes, sans prétendre mesurer les effectifs complets."""
+    """Mesure les joueurs et les clubs recensés, sans prétendre mesurer les effectifs complets."""
     players = load_players()
     competitions = load_competitions()
+    club_seasons = load_club_seasons()
+    club_coverage_available = bool(club_seasons)
 
     by_league = defaultdict(list)
+    clubs_by_league = defaultdict(list)
     for player in players:
         league = player.get("league")
         if league:
             by_league[str(league)].append(player)
+    for club_season in club_seasons:
+        league = club_season.get("league")
+        if league:
+            clubs_by_league[str(league)].append(club_season)
 
-    catalogued_names = set()
     countries = []
     mapped_names = set()
 
@@ -79,11 +99,24 @@ def build_coverage():
             source_name = league.get("player_data_name")
             if source_name:
                 mapped_names.add(source_name)
-                catalogued_names.add(source_name)
 
             rows = by_league.get(source_name, []) if source_name else []
+            club_rows = clubs_by_league.get(source_name, []) if source_name else []
+            clubs_with_squad = sum(
+                1 for club in club_rows
+                if (club.get("listed_player_count") or 0) > 0
+            )
+            clubs_without_squad = sum(
+                1 for club in club_rows
+                if (club.get("listed_player_count") or 0) <= 0
+            )
+            expected_clubs = len(club_rows)
+            club_squad_coverage = (
+                round(clubs_with_squad / expected_clubs * 100, 1)
+                if expected_clubs else None
+            )
             club_names = {p.get("club") for p in rows if p.get("club")}
-            is_available = bool(rows)
+            is_available = bool(rows) or bool(club_rows)
 
             league_results.append({
                 "name": league.get("name"),
@@ -91,12 +124,19 @@ def build_coverage():
                 "player_data_name": source_name,
                 "status": "available" if is_available else "not_confirmed",
                 "player_entries": len(rows),
-                "clubs_count": len(club_names),
+                "clubs_count": len(club_names) if rows else expected_clubs,
+                "clubs_listed_in_source": expected_clubs if club_coverage_available else None,
+                "clubs_with_squad": clubs_with_squad if club_coverage_available else None,
+                "clubs_without_squad": clubs_without_squad if club_coverage_available else None,
+                "club_squad_coverage_percent": club_squad_coverage,
                 "squad_completeness": "not_measured",
                 "note": (
-                    "Des entrées joueur/club sont présentes. Cela ne garantit pas que l'effectif du championnat soit complet."
+                    "La couverture indique la part des clubs recensés pour lesquels la source fournit un effectif. "
+                    "Elle ne garantit pas que chaque effectif soit complet."
+                    if club_coverage_available and expected_clubs else
+                    "Des entrées joueur/club sont présentes, mais le nombre total de clubs attendus n'est pas disponible."
                     if is_available else
-                    "Aucune entrée correspondant à cette ligue n'a été trouvée dans le fichier de joueurs actuel."
+                    "Aucune entrée correspondant à cette ligue n'a été trouvée dans les fichiers importés."
                 ),
             })
 
@@ -108,37 +148,60 @@ def build_coverage():
         })
 
     other_leagues = []
-    for league_name, rows in sorted(by_league.items()):
+    all_league_names = set(by_league) | set(clubs_by_league)
+    for league_name in sorted(all_league_names):
         if league_name in mapped_names:
             continue
+        rows = by_league.get(league_name, [])
+        club_rows = clubs_by_league.get(league_name, [])
+        clubs_with_squad = sum(
+            1 for club in club_rows
+            if (club.get("listed_player_count") or 0) > 0
+        )
         other_leagues.append({
             "name": league_name,
             "status": "available",
             "player_entries": len(rows),
-            "clubs_count": len({p.get("club") for p in rows if p.get("club")}),
+            "clubs_count": len({p.get("club") for p in rows if p.get("club")}) or len(club_rows),
+            "clubs_listed_in_source": len(club_rows) if club_coverage_available else None,
+            "clubs_with_squad": clubs_with_squad if club_coverage_available else None,
+            "clubs_without_squad": len(club_rows) - clubs_with_squad if club_coverage_available else None,
+            "club_squad_coverage_percent": (
+                round(clubs_with_squad / len(club_rows) * 100, 1)
+                if club_rows else None
+            ),
             "squad_completeness": "not_measured",
         })
 
+    total_club_seasons = len(club_seasons)
+    total_clubs_with_squad = sum(
+        1 for club in club_seasons if (club.get("listed_player_count") or 0) > 0
+    )
     return {
         "season": SEASON,
         "source": "OpenFootballBase",
+        "club_coverage_available": club_coverage_available,
         "summary": {
             "player_club_entries": len(players),
             "leagues_with_player_data": len(by_league),
             "clubs_with_player_data": len({p.get("club") for p in players if p.get("club")}),
+            "club_season_records": total_club_seasons,
+            "clubs_with_squad_in_source": total_clubs_with_squad if club_coverage_available else None,
+            "clubs_without_squad_in_source": total_club_seasons - total_clubs_with_squad if club_coverage_available else None,
             "catalogued_countries": len(countries),
             "catalogued_leagues": sum(len(c.get("leagues", [])) for c in countries),
             "catalogued_leagues_available": sum(
-                1 for c in countries for league in c["leagues"] if league["status"] == "available"
+                1 for country in countries for league in country["leagues"] if league["status"] == "available"
             ),
             "catalogued_leagues_not_confirmed": sum(
-                1 for c in countries for league in c["leagues"] if league["status"] == "not_confirmed"
+                1 for country in countries for league in country["leagues"] if league["status"] == "not_confirmed"
             ),
         },
         "completeness_policy": (
-            "La présence de joueurs et de clubs est mesurée à partir du fichier importé. "
-            "Le taux de complétude des effectifs n'est pas calculé, car le fichier players.json "
-            "ne contient pas le nombre total de clubs attendus par championnat."
+            "La couverture des clubs mesure les clubs-saisons recensés par la source qui possèdent un effectif. "
+            "Elle ne mesure pas le nombre de joueurs manquants dans chaque effectif."
+            if club_coverage_available else
+            "Le fichier club_seasons.json n'est pas encore disponible. La couverture des effectifs par club sera calculée après le prochain import."
         ),
         "countries": countries,
         "other_leagues_in_player_data": other_leagues,
