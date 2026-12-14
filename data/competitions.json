@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "note": "Catalogue de référence des compétitions. player_data_name indique le nom exact d'une ligue observée dans /api/leagues ; null signifie que sa présence dans la base actuelle n'est pas confirmée. Une compétition de coupe ou de sélection peut être listée même si ses joueurs ou effectifs ne figurent pas dans la base de joueurs. Les divisions régionales, réserves et catégories d'âge varient selon les pays.",
+  "note": "Catalogue filtré : seules les ligues confirmées comme présentes dans l'API joueurs actuelle sont conservées. Les coupes et compétitions internationales restent référencées, même si leurs effectifs ne sont pas fournis par cette API.",
   "countries": [
     {
       "country": "Angleterre",
@@ -18,12 +18,6 @@
           "tier": 2,
           "player_data_name": "Championship",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "EFL League One",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -48,12 +42,6 @@
           "tier": 2,
           "player_data_name": "Segunda División",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Primera Federación",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -77,12 +65,6 @@
           "tier": 2,
           "player_data_name": "Serie B",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Serie C",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -106,12 +88,6 @@
           "tier": 2,
           "player_data_name": "2. Bundesliga",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "3. Liga",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -135,12 +111,6 @@
           "tier": 2,
           "player_data_name": "Ligue 2",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "National",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -158,18 +128,6 @@
           "tier": 1,
           "player_data_name": "Eredivisie",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Eerste Divisie",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Tweede Divisie",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -187,18 +145,6 @@
           "tier": 1,
           "player_data_name": "Liga Portugal",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Liga Portugal 2",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Liga 3",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -217,18 +163,6 @@
           "tier": 1,
           "player_data_name": "Pro League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Challenger Pro League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "National Division 1",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -246,18 +180,6 @@
           "tier": 1,
           "player_data_name": "Süper Lig",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "TFF 1. Lig",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "TFF 2. Lig",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -275,18 +197,6 @@
           "tier": 1,
           "player_data_name": "Saudi Pro League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Saudi First Division League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Saudi Second Division League",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -304,18 +214,6 @@
           "tier": 1,
           "player_data_name": "Major League Soccer",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "USL Championship",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "USL League One",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -333,18 +231,6 @@
           "tier": 1,
           "player_data_name": "Championnat du Brésil (Série A)",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Série B",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Série C",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -362,19 +248,6 @@
           "tier": 1,
           "player_data_name": "Primera División (Argentine)",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Primera Nacional",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Torneo Federal A / Primera B Metropolitana",
-          "tier": 3,
-          "note": "Deux voies de troisième niveau parallèles selon les clubs et leur région.",
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -392,24 +265,6 @@
           "tier": 1,
           "player_data_name": "Scottish Premiership",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Scottish Championship",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Scottish League One",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Scottish League Two",
-          "tier": 4,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -427,12 +282,6 @@
           "tier": 1,
           "player_data_name": "Austrian Football Bundesliga",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "2. Liga",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -449,18 +298,6 @@
           "tier": 1,
           "player_data_name": "Swiss Super League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Swiss Challenge League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Promotion League",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -477,12 +314,6 @@
           "tier": 1,
           "player_data_name": "Super League Greece",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Super League 2",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -499,18 +330,6 @@
           "tier": 1,
           "player_data_name": "Danish Superliga",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "1st Division",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "2nd Division",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -527,18 +346,6 @@
           "tier": 1,
           "player_data_name": "Eliteserien",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "1. divisjon",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "2. divisjon",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -555,18 +362,6 @@
           "tier": 1,
           "player_data_name": "Allsvenskan",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Superettan",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "Ettan",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -583,18 +378,6 @@
           "tier": 1,
           "player_data_name": "J1 League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "J2 League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "J3 League",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -612,12 +395,6 @@
           "tier": 1,
           "player_data_name": "K League 1",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "K League 2",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -634,12 +411,6 @@
           "tier": 1,
           "player_data_name": "A-League Men",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "National Premier Leagues",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -656,12 +427,6 @@
           "tier": 1,
           "player_data_name": "Liga MX",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Liga de Expansión MX",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -673,12 +438,6 @@
       "code": "URU",
       "flag": "🇺🇾",
       "leagues": [
-        {
-          "name": "Primera División",
-          "tier": 1,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
         {
           "name": "Segunda División",
           "tier": 2,
@@ -700,12 +459,6 @@
           "tier": 1,
           "player_data_name": "Premiership (Afrique du Sud)",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "National First Division",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -723,12 +476,6 @@
           "tier": 1,
           "player_data_name": "Championnat d'Égypte",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Second Division A",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -745,18 +492,6 @@
           "tier": 1,
           "player_data_name": "Ekstraklasa",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "I Liga",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        },
-        {
-          "name": "II Liga",
-          "tier": 3,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -773,12 +508,6 @@
           "tier": 1,
           "player_data_name": "Czech First League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Czech National Football League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -795,12 +524,6 @@
           "tier": 1,
           "player_data_name": "Croatian Football League",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Prva NL",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -817,12 +540,6 @@
           "tier": 1,
           "player_data_name": "Serbian SuperLiga",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Serbian First League",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
@@ -839,32 +556,10 @@
           "tier": 1,
           "player_data_name": "Botola Pro",
           "player_data_status": "present_in_current_player_api"
-        },
-        {
-          "name": "Botola 2",
-          "tier": 2,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
         }
       ],
       "domestic_cups": [
         "Throne Cup"
-      ]
-    },
-    {
-      "country": "Nigeria",
-      "code": "NGA",
-      "flag": "🇳🇬",
-      "leagues": [
-        {
-          "name": "Nigeria Premier Football League",
-          "tier": 1,
-          "player_data_name": null,
-          "player_data_status": "not_confirmed_in_current_player_api"
-        }
-      ],
-      "domestic_cups": [
-        "Federation Cup"
       ]
     }
   ],
