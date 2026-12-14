@@ -261,7 +261,6 @@ def metadata():
         "player_data_source": "OpenFootballBase",
         "player_data_license": "CC BY-SA 4.0",
         "player_data_source_url": "https://github.com/florentfougeres/OpenFootballBase-Data",
-        "coverage_endpoint": "/api/coverage",
         "ratings_note": "La note est une carte calculée par la source, pas une note officielle EA Sports.",
         "potential_note": "Le potentiel n'est pas fourni par cette source.",
         "market_value_note": "La valeur marchande est une estimation, pas un prix de transfert garanti.",
