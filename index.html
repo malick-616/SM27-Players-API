@@ -88,6 +88,8 @@ let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmVa
 // Initialisation de l'application : indispensable avant le premier render().
 let G=null, M=null;
 const me=()=>G.clubs[G.me];
+// Recherche un joueur dans tous les effectifs ou sur le marché des transferts.
+const pl=id=>{if(!G)return null;for(const club of (G.clubs||[])){const player=(club.pl||[]).find(p=>p.id===id);if(player)return player;}return (G.mkt||[]).find(p=>p.id===id)||null;};
 const ui={ic:0,mode:"coach",io:false,nb:false,set:false,pd:0,pm:null,sel:null,tt:"ap",pf:"",mo:0,ma:40,cl:0,open:"ap",res:null,showIntro:true};
 const FN=["Pep","Carlo","Mikel","Jürgen","Luis","Diego","Unai","Thomas","Roberto","Arne","Xabi","Hansi"];
 const LN=["Guardiola","Ancelotti","Arteta","Klopp","Enrique","Simeone","Emery","Tuchel","De Zerbi","Slot","Alonso","Flick"];
@@ -453,7 +455,7 @@ document.addEventListener("click",e=>{const target=e.target;const b=target insta
   else if(a==="tab"){const id=i.split(".")[0];if(SUBS[id]){ui.open=id;G.tab=i.includes(".")?i:id+".ov"}else G.tab=i;render()}
   else if(a==="exp"){ui.io=true;render()}else if(a==="cls"){ui.io=false;render()}
   else if(a==="imp"){try{const g=JSON.parse($("#io").value);if(!g.clubs)throw 0;G=g;M=null;ui.io=false;S();render();toast("Sauvegarde importée")}catch(x){toast("Sauvegarde invalide")}}
-  else if(a==="new"){if(ui.nb){localStorage.removeItem("sm27v5");G=null;M=null;ui.nb=false;ui.set=false}else{ui.nb=true;setTimeout(()=>{ui.nb=false;if(G&&!M)render()},3000)}render()}
+  else if(a==="new"){if(ui.nb){localStorage.removeItem("sm27v6");G=null;M=null;ui.nb=false;ui.set=false;ui.showIntro=true}else{ui.nb=true;setTimeout(()=>{ui.nb=false;if(G&&!M)render()},3000)}render()}
   else if(a==="play"){startMatch();if(G.pres)quick()}
   else if(a==="watch"){startMatch()}
   else if(a==="rok"){ui.res=null;render()}
