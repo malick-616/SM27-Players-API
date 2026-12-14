@@ -85,6 +85,7 @@ const SM27_API="https://sm27-players-api-t8e7.onrender.com";
 let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmValues=new Map(),tmReady=false,tmState="Connexion à l’API SM27…",tmValueState="Valeurs estimatives de l’API",tmUsed=new Set();
 // Initialisation de l'application : indispensable avant le premier render().
 let G=null, M=null;
+const me=()=>G.clubs[G.me];
 const ui={ic:0,mode:"coach",io:false,nb:false,set:false,pd:0,pm:null,sel:null,tt:"ap",pf:"",mo:0,ma:40,cl:0,open:"ap",res:null};
 const FN=["Pep","Carlo","Mikel","Jürgen","Luis","Diego","Unai","Thomas","Roberto","Arne","Xabi","Hansi"];
 const LN=["Guardiola","Ancelotti","Arteta","Klopp","Enrique","Simeone","Emery","Tuchel","De Zerbi","Slot","Alonso","Flick"];
