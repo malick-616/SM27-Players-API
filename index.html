@@ -88,6 +88,9 @@ let tmPlayers=[],tmByPos={GB:[],DEF:[],MIL:[],ATT:[]},tmClubLogos=new Map(),tmVa
 // Initialisation de l'application : indispensable avant le premier render().
 let G=null, M=null;
 const me=()=>G.clubs[G.me];
+// Helpers d'affichage utilisés dans les écrans équipe, transferts et match.
+const ob=value=>`<span class="ob">${Number.isFinite(Number(value))?Math.round(Number(value)):"–"}</span>`;
+const rg=(value,label,color="#17b897",track="#2a3350")=>{const v=C(Number(value)||0,0,100);return `<span class="rg" style="--v:${v};--c:${color};--t:${track}">${label===undefined||label===null?Math.round(v):label}</span>`};
 // Recherche un joueur dans tous les effectifs ou sur le marché des transferts.
 const pl=id=>{if(!G)return null;for(const club of (G.clubs||[])){const player=(club.pl||[]).find(p=>p.id===id);if(player)return player;}return (G.mkt||[]).find(p=>p.id===id)||null;};
 const ui={ic:0,mode:"coach",io:false,nb:false,set:false,pd:0,pm:null,sel:null,tt:"ap",pf:"",mo:0,ma:40,cl:0,open:"ap",res:null,showIntro:true};
@@ -97,7 +100,7 @@ const SUBS={eq:true,tr:true,mg:true,ch:true};
 const normKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function parseCSVLine(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v=""}else v+=c}out.push(v);return out}
 function csvRows(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/),head=parseCSVLine(lines.shift()||"");return lines.filter(x=>x.trim()).map(line=>{const v=parseCSVLine(line),o={};head.forEach((k,i)=>o[normKey(k)]=v[i]||"");return o})}
-function field(o,...names){for(const n of names){const k=normKey(n);if(o[k]!==undefined&&o[k]!=="")return o[k]}return ""}
+function field(o,...names){if(!o||typeof o!=="object")return "";for(const n of names){if(Object.prototype.hasOwnProperty.call(o,n)&&o[n]!==null&&o[n]!==undefined&&o[n]!=="")return o[n];const k=normKey(n);for(const key of Object.keys(o)){if(normKey(key)===k&&o[key]!==null&&o[key]!==undefined&&o[key]!=="")return o[key]}}return ""}
 function parseBirth(s){if(!s)return null;let d;if(/^\d{2}\.\d{2}\.\d{4}$/.test(s)){const [a,b,c]=s.split(".");d=new Date(+c,+b-1,+a)}else d=new Date(s);return isNaN(d)?null:d}
 function ageOf(s){if(s!==undefined&&s!==null&&String(s).trim()!==""&&Number.isFinite(Number(s)))return C(Number(s),16,42);const d=parseBirth(s);if(!d)return 25;const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return C(a,16,42)}
 function tmPosition(row){const v=(field(row,"player_main_position","Position","player_sub_position")+" "+field(row,"Position")).toLowerCase();if(v.includes("goalkeeper")||v.includes("keeper")||v.includes("gk"))return"GB";if(v.includes("defender")||v.includes("back")||v.includes("centre-back")||v.includes("center-back")||v.includes("df")||v.includes("def"))return"DEF";if(v.includes("midfield")||v.includes("midfielder")||v.includes("mf")||v.includes("mid"))return"MIL";if(v.includes("attack")||v.includes("forward")||v.includes("winger")||v.includes("striker")||v.includes("fw")||v.includes("att"))return"ATT";return"MIL"}
