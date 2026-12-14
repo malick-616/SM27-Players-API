@@ -356,6 +356,21 @@ function en(){const L=me().pl.slice().sort((a,b)=>b.ovr-a.ovr),can=G.trd<G.round
   return `<div class="two"><div class="pn"><h3>Entraînement · Équipe pro</h3><div class="tw"><table><tr><th>Poste</th><th>Joueur</th><th>Note</th><th>Pot.</th><th>Chimie</th><th>Condition</th></tr>${L.map(p=>`<tr><td style="color:${PC[p.pos]}"><b>${PS[p.pos]}</b></td><td>${p.age<27&&p.ovr<p.pot?"🟢":"⚪"} ${p.n}</td><td>${rg(p.ovr,p.ovr,"#a8e063")} <span style="color:var(--gr)">+${p.d.toFixed(2)}</span></td><td>${ob(p.pot)}</td><td>${rg(p.mor,Math.round(p.mor),"#3d8bff")}</td><td>${rg(p.fit,Math.round(p.fit),"#4cd964")}</td></tr>`).join("")}</table></div></div>
   <div><div class="pn"><h3>Résumé</h3><div class="row"><b>Joueurs en progrès</b><span style="color:var(--gr)">${L.filter(p=>p.d>=.03).length}</span></div><div class="row"><b>Joueurs au sommet</b><span>${L.filter(p=>p.ovr>=p.pot).length}</span></div><div class="row"><b>Joueurs en déclin</b><span style="color:var(--rd)">${L.filter(p=>p.age>31).length}</span></div><div class="row"><b>Joueurs blessés</b><span>${L.filter(p=>p.inj).length}</span></div><div class="row"><b>Prochain entraînement</b><span>${can?"Prêt":"Après le prochain match"}</span></div></div><button class="cta" style="width:100%" data-a="train">${can?"Exécuter l’entraînement":"Exécutez à nouveau l’entraînement · 🪙 50"}</button></div></div>`}
 const LGS=[["Ligue 1","France",1,"Paris SG|Marseille|Lyon|Monaco|Lille|Nice|Rennes|Lens|Strasbourg|Nantes|Toulouse|Reims|Montpellier|Brest|Lorient|Auxerre"],["Ligue 2","France",2,"Saint-Étienne|Bordeaux|Metz|Caen|Guingamp|Bastia|Sochaux|Rodez|Amiens|Pau|Laval|Grenoble|Annecy|Troyes|Dunkerque|Clermont"],["Premier League","Angleterre",1,"Manchester City|Liverpool|Arsenal|Chelsea|Manchester United|Tottenham|Newcastle|Aston Villa|Brighton|West Ham|Everton|Fulham|Crystal Palace|Wolverhampton|Brentford|Bournemouth"],["Championship","Angleterre",2,"Leeds|Leicester|Sheffield United|Burnley|Sunderland|Norwich|Southampton|Middlesbrough|West Brom|Watford|Stoke|Swansea|Coventry|Bristol City|Preston|Hull"],["La Liga","Espagne",1,"Real Madrid|Barcelone|Atlético Madrid|Séville|Real Sociedad|Villarreal|Athletic Bilbao|Betis|Valence|Celta Vigo|Getafe|Osasuna|Gérone|Majorque|Rayo Vallecano|Alavés"],["La Liga 2","Espagne",2,"Espanyol|Levante|Elche|Saragosse|Deportivo|Sporting Gijón|Oviedo|Malaga|Grenade|Almería|Racing Santander|Eibar|Cadix|Tenerife|Huesca|Mirandés"],["Serie A","Italie",1,"Juventus|Inter|Milan|Naples|Roma|Lazio|Atalanta|Fiorentina|Bologne|Torino|Udinese|Gênes|Sassuolo|Cagliari|Vérone|Empoli"],["Serie B","Italie",2,"Parme|Palerme|Sampdoria|Venise|Crémone|Bari|Brescia|Spezia|Pise|Côme|Cosenza|Modène|Reggiana|Catanzaro|Lecce|Frosinone"],["Bundesliga","Allemagne",1,"Bayern Munich|Dortmund|Leverkusen|Leipzig|Francfort|Stuttgart|Wolfsburg|Gladbach|Fribourg|Hoffenheim|Werder Brême|Mayence|Union Berlin|Augsbourg|Bochum|Heidenheim"],["2. Bundesliga","Allemagne",2,"Hambourg|Schalke 04|Hertha Berlin|Cologne|Düsseldorf|Hanovre|Nuremberg|Karlsruhe|Kaiserslautern|Saint-Pauli|Paderborn|Magdebourg|Darmstadt|Greuther Fürth|Brunswick|Elversberg"]];
+function mkSched(){
+  const teams=Array.from({length:16},(_,i)=>i),first=[];
+  for(let round=0;round<15;round++){
+    const games=[];
+    for(let i=0;i<8;i++){
+      let a=teams[i],b=teams[15-i];
+      if(round%2===1)[a,b]=[b,a];
+      games.push([a,b]);
+    }
+    first.push(games);
+    const fixed=teams[0],rotated=[fixed,teams[15],...teams.slice(1,15)];
+    teams.splice(0,teams.length,...rotated);
+  }
+  return first.concat(first.map(games=>games.map(([a,b])=>[b,a])));
+}
 const hc=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h},65%,46%)`},ko=c=>c.t===1?c.pr:c.pr+10,mkSch=ids=>mkSched().map(r=>r.map(([a,b])=>[ids[a],ids[b]]));
 function promoRel(){const t0=me().t;[...new Set(LGS.map(l=>l[1]))].forEach(ct=>{const l1=G.lg.findIndex(L=>L.ct===ct&&L.t===1),l2=G.lg.findIndex(L=>L.ct===ct&&L.t===2),dn=tbl(l1).slice(-3),up=tbl(l2).slice(0,3);dn.forEach(k=>{k.lg=l2;k.t=2});up.forEach(k=>{k.lg=l1;k.t=1})});
   G.lg.forEach((L,li)=>{L.ids=G.clubs.map((k,i)=>k.lg===li?i:-1).filter(x=>x>=0);L.sch=mkSch(L.ids)});G.sch=G.lg[me().lg].sch;
