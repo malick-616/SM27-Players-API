@@ -12,10 +12,11 @@ from pathlib import Path, PurePosixPath
 import duckdb
 import requests
 
+ROOT_DIR = Path(__file__).resolve().parent
 REPO_API = "https://api.github.com/repos/florentfougeres/OpenFootballBase-Data/releases/latest"
 SOURCE_URL = "https://github.com/florentfougeres/OpenFootballBase-Data"
 SEASON = os.getenv("SM27_DATA_SEASON", "2026/27")
-OUT = Path("data/players.json")
+OUT = ROOT_DIR / "data" / "players.json"
 
 
 def get_release_asset(work: Path) -> Path:
@@ -83,6 +84,7 @@ def sql_path(path: Path) -> str:
 
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Fichier de sortie : {OUT}")
     with tempfile.TemporaryDirectory(prefix="sm27-import-") as temp:
         work = Path(temp)
         archive = get_release_asset(work)
@@ -110,14 +112,10 @@ def main():
             joins.append(f"LEFT JOIN read_parquet({p}) c ON c.wikipedia_title = s.club")
             select_extra[0] = "coalesce(nullif(c.name_fr, ''), nullif(c.name_en, ''), s.club) AS club"
             select_extra[1] = "c.logo_commons_url AS club_logo"
-        else:
-            joins.append("")
         if "competition" in files:
             p = sql_path(files["competition"])
             joins.append(f"LEFT JOIN read_parquet({p}) cp ON cp.code = s.competition")
             select_extra[2] = "coalesce(nullif(cp.name_fr, ''), nullif(cp.name_en, ''), s.competition) AS league"
-        else:
-            joins.append("")
 
         player_key = "coalesce(s.player_qid, 'name:' || s.player)"
         if "player_rating" in files:
@@ -166,9 +164,15 @@ def main():
         rows = con.execute(query).fetchall()
         columns = [d[0] for d in con.description]
         players = [dict(zip(columns, row)) for row in rows]
+        if not players:
+            raise RuntimeError("L'import a renvoyé zéro joueur : le fichier JSON vide ne sera pas publié.")
         with OUT.open("w", encoding="utf-8") as f:
             json.dump(players, f, ensure_ascii=False, separators=(",", ":"), default=str)
+        size = OUT.stat().st_size
         print(f"Import terminé : {len(players)} entrées joueur/club pour {SEASON}.")
+        print(f"Fichier écrit : {OUT} ({size} octets).")
+        if size <= 3:
+            raise RuntimeError(f"Le fichier généré est anormalement petit : {size} octets.")
         print("Attribution des données : OpenFootballBase, Wikipedia CC BY-SA 4.0 et Wikidata CC0.")
         con.close()
 
