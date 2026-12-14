@@ -94,25 +94,28 @@ def main():
 
         joins = []
         select_extra = [
+            "NULL::VARCHAR AS club",
             "NULL::VARCHAR AS club_logo",
             "NULL::VARCHAR AS league",
             "NULL::INTEGER AS overall",
             "NULL::VARCHAR AS rating_tier",
             "NULL::INTEGER AS age",
             "NULL::DOUBLE AS market_value_eur",
+            "NULL::DOUBLE AS market_value_millions",
             "NULL::INTEGER AS value_index",
         ]
 
         if "club" in files:
             p = sql_path(files["club"])
             joins.append(f"LEFT JOIN read_parquet({p}) c ON c.wikipedia_title = s.club")
-            select_extra[0] = "c.logo_commons_url AS club_logo"
+            select_extra[0] = "coalesce(nullif(c.name_fr, ''), nullif(c.name_en, ''), s.club) AS club"
+            select_extra[1] = "c.logo_commons_url AS club_logo"
         else:
             joins.append("")
         if "competition" in files:
             p = sql_path(files["competition"])
             joins.append(f"LEFT JOIN read_parquet({p}) cp ON cp.code = s.competition")
-            select_extra[1] = "coalesce(nullif(cp.name_fr, ''), nullif(cp.name_en, ''), s.competition) AS league"
+            select_extra[2] = "coalesce(nullif(cp.name_fr, ''), nullif(cp.name_en, ''), s.competition) AS league"
         else:
             joins.append("")
 
@@ -120,14 +123,15 @@ def main():
         if "player_rating" in files:
             p = sql_path(files["player_rating"])
             joins.append(f"LEFT JOIN read_parquet({p}) r ON {player_key} = coalesce(r.player_qid, 'name:' || r.player)")
-            select_extra[2] = "r.rating AS overall"
-            select_extra[3] = "r.tier AS rating_tier"
+            select_extra[3] = "r.rating AS overall"
+            select_extra[4] = "r.tier AS rating_tier"
         if "player_value" in files:
             p = sql_path(files["player_value"])
             joins.append(f"LEFT JOIN read_parquet({p}) v ON {player_key} = coalesce(v.player_qid, 'name:' || v.player) AND v.season = '{SEASON}'")
-            select_extra[4] = "try_cast(v.age AS INTEGER) AS age"
-            select_extra[5] = "try_cast(v.value_eur AS DOUBLE) AS market_value_eur"
-            select_extra[6] = "try_cast(v.value_index AS INTEGER) AS value_index"
+            select_extra[5] = "try_cast(v.age AS INTEGER) AS age"
+            select_extra[6] = "try_cast(v.value_eur AS DOUBLE) AS market_value_eur"
+            select_extra[7] = "round(try_cast(v.value_eur AS DOUBLE) / 1000000, 2) AS market_value_millions"
+            select_extra[8] = "try_cast(v.value_index AS INTEGER) AS value_index"
 
         query = f"""
         SELECT
@@ -136,16 +140,18 @@ def main():
             s.club AS club_source_name,
             {select_extra[0]},
             {select_extra[1]},
+            {select_extra[2]},
             s.competition AS competition_code,
             s.position,
             s.nationality,
             s.nat_flag AS nationality_flag,
             try_cast(s.shirt_number AS INTEGER) AS shirt_number,
-            {select_extra[2]},
             {select_extra[3]},
             {select_extra[4]},
             {select_extra[5]},
             {select_extra[6]},
+            {select_extra[7]},
+            {select_extra[8]},
             s.stint,
             s.confidence,
             '{SEASON}' AS season,
