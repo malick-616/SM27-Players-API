@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Catalogue initial de compétitions pour SM27. Les divisions indiquent les niveaux ciblés, pas une garantie de promotion automatique. Certaines pyramides sont régionales ou organisées séparément.",
+  "note": "Catalogue de compétitions nationales et continentales. Les niveaux sont les divisions documentées dans cette version du catalogue ; les pyramides régionales et réserves ne sont pas uniformes selon les pays. La présence d'une compétition ne garantit pas que ses joueurs soient déjà dans la base.",
   "countries": [
     {
       "country": "Angleterre",
@@ -303,6 +303,397 @@
         "Copa Argentina",
         "Supercopa Argentina"
       ]
+    },
+    {
+      "country": "Écosse",
+      "code": "SCO",
+      "flag": "🏴",
+      "leagues": [
+        {
+          "name": "Scottish Premiership",
+          "tier": 1
+        },
+        {
+          "name": "Scottish Championship",
+          "tier": 2
+        },
+        {
+          "name": "Scottish League One",
+          "tier": 3
+        },
+        {
+          "name": "Scottish League Two",
+          "tier": 4
+        }
+      ],
+      "domestic_cups": [
+        "Scottish Cup",
+        "Scottish League Cup"
+      ]
+    },
+    {
+      "country": "Autriche",
+      "code": "AUT",
+      "flag": "🇦🇹",
+      "leagues": [
+        {
+          "name": "Austrian Bundesliga",
+          "tier": 1
+        },
+        {
+          "name": "2. Liga",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "ÖFB-Cup"
+      ]
+    },
+    {
+      "country": "Suisse",
+      "code": "SUI",
+      "flag": "🇨🇭",
+      "leagues": [
+        {
+          "name": "Swiss Super League",
+          "tier": 1
+        },
+        {
+          "name": "Swiss Challenge League",
+          "tier": 2
+        },
+        {
+          "name": "Promotion League",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Swiss Cup"
+      ]
+    },
+    {
+      "country": "Grèce",
+      "code": "GRE",
+      "flag": "🇬🇷",
+      "leagues": [
+        {
+          "name": "Super League Greece",
+          "tier": 1
+        },
+        {
+          "name": "Super League 2",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Greek Cup"
+      ]
+    },
+    {
+      "country": "Danemark",
+      "code": "DEN",
+      "flag": "🇩🇰",
+      "leagues": [
+        {
+          "name": "Danish Superliga",
+          "tier": 1
+        },
+        {
+          "name": "1st Division",
+          "tier": 2
+        },
+        {
+          "name": "2nd Division",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Danish Cup"
+      ]
+    },
+    {
+      "country": "Norvège",
+      "code": "NOR",
+      "flag": "🇳🇴",
+      "leagues": [
+        {
+          "name": "Eliteserien",
+          "tier": 1
+        },
+        {
+          "name": "1. divisjon",
+          "tier": 2
+        },
+        {
+          "name": "2. divisjon",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Norwegian Cup"
+      ]
+    },
+    {
+      "country": "Suède",
+      "code": "SWE",
+      "flag": "🇸🇪",
+      "leagues": [
+        {
+          "name": "Allsvenskan",
+          "tier": 1
+        },
+        {
+          "name": "Superettan",
+          "tier": 2
+        },
+        {
+          "name": "Ettan",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Svenska Cupen"
+      ]
+    },
+    {
+      "country": "Japon",
+      "code": "JPN",
+      "flag": "🇯🇵",
+      "leagues": [
+        {
+          "name": "J1 League",
+          "tier": 1
+        },
+        {
+          "name": "J2 League",
+          "tier": 2
+        },
+        {
+          "name": "J3 League",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Emperor's Cup",
+        "J.League Cup"
+      ]
+    },
+    {
+      "country": "Corée du Sud",
+      "code": "KOR",
+      "flag": "🇰🇷",
+      "leagues": [
+        {
+          "name": "K League 1",
+          "tier": 1
+        },
+        {
+          "name": "K League 2",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Korean FA Cup"
+      ]
+    },
+    {
+      "country": "Australie",
+      "code": "AUS",
+      "flag": "🇦🇺",
+      "leagues": [
+        {
+          "name": "A-League Men",
+          "tier": 1
+        },
+        {
+          "name": "National Premier Leagues",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Australia Cup"
+      ]
+    },
+    {
+      "country": "Mexique",
+      "code": "MEX",
+      "flag": "🇲🇽",
+      "leagues": [
+        {
+          "name": "Liga MX",
+          "tier": 1
+        },
+        {
+          "name": "Liga de Expansión MX",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Copa MX"
+      ]
+    },
+    {
+      "country": "Uruguay",
+      "code": "URU",
+      "flag": "🇺🇾",
+      "leagues": [
+        {
+          "name": "Primera División",
+          "tier": 1
+        },
+        {
+          "name": "Segunda División",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Copa AUF Uruguay"
+      ]
+    },
+    {
+      "country": "Afrique du Sud",
+      "code": "RSA",
+      "flag": "🇿🇦",
+      "leagues": [
+        {
+          "name": "Premier Soccer League",
+          "tier": 1
+        },
+        {
+          "name": "National First Division",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Nedbank Cup",
+        "MTN 8"
+      ]
+    },
+    {
+      "country": "Égypte",
+      "code": "EGY",
+      "flag": "🇪🇬",
+      "leagues": [
+        {
+          "name": "Egyptian Premier League",
+          "tier": 1
+        },
+        {
+          "name": "Second Division A",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Egypt Cup"
+      ]
+    },
+    {
+      "country": "Pologne",
+      "code": "POL",
+      "flag": "🇵🇱",
+      "leagues": [
+        {
+          "name": "Ekstraklasa",
+          "tier": 1
+        },
+        {
+          "name": "I Liga",
+          "tier": 2
+        },
+        {
+          "name": "II Liga",
+          "tier": 3
+        }
+      ],
+      "domestic_cups": [
+        "Polish Cup"
+      ]
+    },
+    {
+      "country": "Tchéquie",
+      "code": "CZE",
+      "flag": "🇨🇿",
+      "leagues": [
+        {
+          "name": "Czech First League",
+          "tier": 1
+        },
+        {
+          "name": "Czech National Football League",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Czech Cup"
+      ]
+    },
+    {
+      "country": "Croatie",
+      "code": "CRO",
+      "flag": "🇭🇷",
+      "leagues": [
+        {
+          "name": "HNL",
+          "tier": 1
+        },
+        {
+          "name": "Prva NL",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Croatian Cup"
+      ]
+    },
+    {
+      "country": "Serbie",
+      "code": "SRB",
+      "flag": "🇷🇸",
+      "leagues": [
+        {
+          "name": "Serbian SuperLiga",
+          "tier": 1
+        },
+        {
+          "name": "Serbian First League",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Serbian Cup"
+      ]
+    },
+    {
+      "country": "Maroc",
+      "code": "MAR",
+      "flag": "🇲🇦",
+      "leagues": [
+        {
+          "name": "Botola Pro",
+          "tier": 1
+        },
+        {
+          "name": "Botola 2",
+          "tier": 2
+        }
+      ],
+      "domestic_cups": [
+        "Throne Cup"
+      ]
+    },
+    {
+      "country": "Nigeria",
+      "code": "NGA",
+      "flag": "🇳🇬",
+      "leagues": [
+        {
+          "name": "Nigeria Premier Football League",
+          "tier": 1
+        }
+      ],
+      "domestic_cups": [
+        "Federation Cup"
+      ]
     }
   ],
   "continental_competitions": [
@@ -359,5 +750,10 @@
         "OFC Champions League"
       ]
     }
-  ]
+  ],
+  "source": {
+    "name": "OpenFootball leagues database",
+    "url": "https://github.com/openfootball/leagues",
+    "license": "Public domain"
+  }
 }
